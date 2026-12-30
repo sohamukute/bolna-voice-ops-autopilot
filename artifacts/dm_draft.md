@@ -2,7 +2,7 @@ Hi Prabal, skipping the resume as asked.
 Since Bolna already ships RootCauseClaude for read-only Slack RCA, I built Bolna Voice-Ops Autopilot to close the loop from detection to verified, canary-gated config diffs.
 
 Repo: https://github.com/sohamukute/bolna-voice-ops-autopilot
-90s demo / transcript: [ADD_90S_VIDEO_LINK] (script in DEMO_SCRIPT.md, redacted trace in artifacts/transcript.md)
+Demo video / transcript: https://github.com/sohamukute/bolna-voice-ops-autopilot/blob/main/artifacts/demo_walkthrough.mp4 (captioned 61s walkthrough; redacted trace in artifacts/transcript.md)
 Tokens & cost: Live Gemini (MEASURED, 3 campaigns, 10 calls, 0 retries): 21,817 tokens (incl. 7,400 thoughts), ~$0.0309 EST., 134.4s. Mock benchmark (ESTIMATED, 18 campaigns, 13 incidents): 37,911 tokens, ~$0.1377 EST., 0% cache hit (<1,024 tok prefixes).
 
 5-line summary:

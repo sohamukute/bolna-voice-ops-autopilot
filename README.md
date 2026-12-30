@@ -4,6 +4,10 @@ Downstream of Bolna's [`RootCauseClaude`](https://www.bolna.ai/blog/ai-root-caus
 
 > **Data and cost labels:** Call traces are `SYNTHETIC` (`seed=42`, `5,400` calls, zero real PII). The 18-campaign ablation benchmark defaults to deterministic `mock` mode (`ESTIMATED`). A separate live Gemini run ([`artifacts/live_gemini_run.md`](artifacts/live_gemini_run.md)) reports `MEASURED` tokens from Google `usageMetadata`. See [`AUDIT.md`](AUDIT.md) for v1 flaws we found and fixed.
 
+![Bolna Voice-Ops Console Walkthrough (silent, captioned)](artifacts/demo_preview.gif)
+
+**[Watch crisp 1440x900 MP4 walkthrough (~61s, captioned)](artifacts/demo_walkthrough.mp4)** · Re-record: `python3 scripts/record_demo.py` · Script: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md)
+
 ![Bolna Voice-Ops Console Overview](artifacts/screenshots/overview_desktop.png)
 
 ![Incident Detail: Single-Writer Config Diff](artifacts/screenshots/incidents_desktop.png)

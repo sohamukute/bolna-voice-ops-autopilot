@@ -61,7 +61,7 @@ See [`AUDIT.md`](AUDIT.md) for the full 10-dimension brutal audit:
 - **Remaining manual step:** Record optional Loom/walkthrough video and send `artifacts/dm_draft.md` to Prabal. Also consider rotating the Gemini API key pasted in chat after submission.
 
 ## 9. Next Exact Step
-Manual step only for Soham:
-1. Record a 90-second screen walkthrough using [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) (`http://127.0.0.1:8000`).
-2. Upload unlisted (Loom / YouTube / Drive), replace `[ADD_90S_VIDEO_LINK]` in `artifacts/dm_draft.md`, and send to Prabal.
-3. Optional hygiene: rotate the Gemini API key pasted earlier in chat if it was not already rotated.
+Everything is published and ready to send verbatim from `artifacts/dm_draft.md` (now includes the live 61s captioned MP4 link `artifacts/demo_walkthrough.mp4` and inline README GIF preview `artifacts/demo_preview.gif`).
+Optional extras:
+- If you want your own voiceover on top, record via [DEMO_SCRIPT.md](DEMO_SCRIPT.md) and swap the video URL.
+- Rotate the Gemini API key pasted earlier in chat if you have not already.

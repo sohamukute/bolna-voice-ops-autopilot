@@ -588,7 +588,7 @@ def generate_submission_pack(
 Since Bolna already ships RootCauseClaude for read-only Slack RCA, I built Bolna Voice-Ops Autopilot to close the loop from detection to verified, canary-gated config diffs.
 
 Repo: https://github.com/sohamukute/bolna-voice-ops-autopilot
-90s demo / transcript: [ADD_90S_VIDEO_LINK] (script in DEMO_SCRIPT.md, redacted trace in artifacts/transcript.md)
+Demo video / transcript: https://github.com/sohamukute/bolna-voice-ops-autopilot/blob/main/artifacts/demo_walkthrough.mp4 (captioned 61s walkthrough; redacted trace in artifacts/transcript.md)
 Tokens & cost: {live_cost_line}Mock benchmark (ESTIMATED, {pc['campaigns_total']} campaigns, {pc['incidents']} incidents): {tc['total_tokens']:,} tokens, ~${tc['total_cost_usd']:.4f} EST., 0% cache hit (<1,024 tok prefixes).
 
 5-line summary:
