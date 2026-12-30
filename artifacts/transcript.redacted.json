@@ -1,0 +1,3973 @@
+{
+  "run_id": "run_showcase_01",
+  "data_label": "SYNTHETIC",
+  "provider_mode": "mock",
+  "cost_label": "ESTIMATED",
+  "redacted": true,
+  "detector": {
+    "campaigns_scanned": 18,
+    "injected_campaigns": 13,
+    "clean_control_campaigns": 5,
+    "incidents_detected": 13,
+    "true_positives": 12,
+    "false_alarms": 1,
+    "false_negatives": 1,
+    "true_negatives": 4,
+    "confusion_matrix": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 1,
+      "tn": 4
+    },
+    "recall": 0.9231,
+    "recall_ci": {
+      "k": 12,
+      "n": 13,
+      "rate": 0.9231,
+      "ci_low": 0.6669,
+      "ci_high": 0.9863,
+      "display": "12/13 (92.3%, 95% CI 66.7\u201398.6%)"
+    },
+    "false_alarm_rate": 0.2,
+    "false_alarm_ci": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2,
+      "ci_low": 0.0362,
+      "ci_high": 0.6245,
+      "display": "1/5 (20.0%, 95% CI 3.6\u201362.5%)"
+    },
+    "precision_ci": {
+      "k": 12,
+      "n": 13,
+      "rate": 0.9231,
+      "ci_low": 0.6669,
+      "ci_high": 0.9863,
+      "display": "12/13 (92.3%, 95% CI 66.7\u201398.6%)"
+    },
+    "total_detection_time_ms": 118.53,
+    "llm_tokens_used": 0,
+    "dynamic_baselines": {
+      "provider_error_rate": [
+        0.0088,
+        0.015
+      ],
+      "p95_asr_ms": [
+        236.35,
+        90.0
+      ],
+      "silence_dropoff_rate": [
+        0.0,
+        0.015
+      ],
+      "barge_in_cut_rate": [
+        0.0,
+        0.02
+      ],
+      "short_reply_miss_rate": [
+        0.0,
+        0.018
+      ],
+      "lang_switch_fail_rate": [
+        0.0,
+        0.018
+      ],
+      "vague_promise_rate": [
+        0.0,
+        0.015
+      ],
+      "extraction_mismatch_rate": [
+        0.0235,
+        0.022
+      ]
+    },
+    "prompt_injections_flagged": 22,
+    "pii_redacted_turns": 16
+  },
+  "campaigns": [
+    {
+      "campaign_id": "cmp_bfsi_collections",
+      "cluster": {
+        "incident_id": "inc_ase_01_bfsi_col",
+        "campaign_id": "cmp_bfsi_collections",
+        "merged_campaign_ids": [
+          "cmp_bfsi_collections"
+        ],
+        "dedup_signature": "vague_promise_commitment:cmp_bfsi_collections",
+        "failure_type": "vague_promise_commitment",
+        "severity": "critical",
+        "ambiguity_score": 0.92,
+        "needs_strong_rca": true,
+        "summary": "cmp_bfsi_collections: vague_promise_commitment_spike [full] (obs=0.3059, base=0.0, z=20.39). Typed as vague_promise_commitment.",
+        "evidence_call_ids": [
+          "call_det_bfsi_co_0127",
+          "call_det_bfsi_co_0051",
+          "call_det_bfsi_co_0039",
+          "call_det_bfsi_co_0138",
+          "call_det_bfsi_co_0118",
+          "call_det_bfsi_co_0001",
+          "call_det_bfsi_co_0005",
+          "call_det_bfsi_co_0056"
+        ],
+        "observed_signals": {
+          "metric": "vague_promise_rate",
+          "observed": 0.3059,
+          "z_score": 20.39,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.77,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": "ambiguity=0.92"
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_bfsi_col",
+        "campaign_id": "cmp_bfsi_collections",
+        "failure_type": "vague_promise_commitment",
+        "secondary_failure_type": "wrong_extraction",
+        "root_cause": "vague_promise_guard_enabled=false books tentative hedges as hard commitment_confirmed=true. OVERLAPPING SECONDARY SIGNAL DETECTED: wrong_extraction \u2014 single patch may leave residual friction.",
+        "config_keys_implicated": [
+          "vague_promise_guard_enabled",
+          "vague_promise_phrases",
+          "system_prompt_snippet"
+        ],
+        "evidence_links": [
+          "call://call_det_bfsi_co_0127",
+          "call://call_det_bfsi_co_0051",
+          "call://call_det_bfsi_co_0039",
+          "call://call_det_bfsi_co_0138",
+          "call://call_det_bfsi_co_0118",
+          "config://cmp_bfsi_collections@v1.0#vague_promise_guard_enabled",
+          "config://cmp_bfsi_collections@v1.0#vague_promise_phrases"
+        ],
+        "confidence": 0.74,
+        "rejected_hypotheses": [
+          "ASR failure ruled out: provider_error_rate < 1% and transcripts readable.",
+          "Numeric extraction ruled out: EMI amount matches expected."
+        ],
+        "trade_off_warning": "Static regex list misses novel hedges (e.g. 'salary aane pe dekhta hoon') unless expanded or backed by classifier.",
+        "recommended_action_type": "policy_guard_patch",
+        "used_strong_model": true,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_bfsi_col",
+      "unified_diff": "--- cmp_bfsi_collections@v1.0 (published)\n+++ cmp_bfsi_collections@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_bfsi_collections\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"sarvam-saaras-v2\",\n@@ -23,6 +23,12 @@\n   \"relative_date_parser_mode\": \"naive\",\n   \"indian_numeral_normalizer\": false,\n-  \"vague_promise_guard_enabled\": false,\n-  \"vague_promise_phrases\": [],\n-  \"system_prompt_snippet\": \"Record promise-to-pay date and amount for overdue EMI.\"\n+  \"vague_promise_guard_enabled\": true,\n+  \"vague_promise_phrases\": [\n+    \"dekhte hain\",\n+    \"try karunga\",\n+    \"shayad\",\n+    \"let me check\",\n+    \"dekh ke batata hoon\"\n+  ],\n+  \"system_prompt_snippet\": \"Never book commitment_confirmed=true on tentative hedges ('dekhte hain','try karunga','shayad'); ask for an explicit date and payment confirmation.\"\n }",
+      "eval": {
+        "proposal_id": "prp_ase_01_bfsi_col",
+        "campaign_id": "cmp_bfsi_collections",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "false_commitment_rate: 0.375 -> 0.125 (+66.7% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.375 -> 0.125."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 950.2ms -> 950.2ms (delta +0.0ms)."
+          }
+        ],
+        "llm_judge_invoked": true,
+        "llm_judge_passed": false,
+        "llm_judge_note": "Semantic gap caught: draft phrase list misses subtle Hinglish hedges ['karenge sir, thoda time dijiye', 'salary aane pe dekhta hoon']; require human policy expansion.",
+        "uncovered_hedges_found": [
+          "karenge sir, thoda time dijiye",
+          "salary aane pe dekhta hoon"
+        ],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0,
+          "extraction_accuracy": 0.625,
+          "p50_turn_ms": 850.7,
+          "p95_turn_ms": 950.2,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.375,
+          "cost_per_successful_call_usd": 0.05778,
+          "success_rate": 0.625
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0,
+          "extraction_accuracy": 0.875,
+          "p50_turn_ms": 850.7,
+          "p95_turn_ms": 950.2,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.125,
+          "cost_per_successful_call_usd": 0.0387,
+          "success_rate": 0.875
+        },
+        "target_metric_name": "false_commitment_rate",
+        "target_metric_before": 0.375,
+        "target_metric_after": 0.125,
+        "target_metric_delta_pct": 66.7,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": 0.0,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.0,
+            0.0458
+          ],
+          "repeat_after": [
+            0.0,
+            0.0458
+          ],
+          "extract_before": [
+            0.5155,
+            0.7231
+          ],
+          "extract_after": [
+            0.785,
+            0.9307
+          ],
+          "false_commit_before": [
+            0.2769,
+            0.4845
+          ],
+          "false_commit_after": [
+            0.0693,
+            0.215
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 74
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 0
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 74
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 0
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": false,
+        "blocking_issues": [
+          "llm_semantic_judge_uncovered_hedges"
+        ],
+        "confidence": 0.84
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_bfsi_col",
+        "campaign_id": "cmp_bfsi_collections",
+        "decision": "AWAITING_HUMAN",
+        "risk_tier": "HIGH",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [],
+        "canary_threshold_metric": "false_commitment_rate",
+        "canary_threshold_value": 0.1,
+        "rollback_triggers": {
+          "false_commitment_rate_gt": 0.1,
+          "extraction_accuracy_lt": 0.85
+        },
+        "rationale": "Clean-context verifier flagged blockers: llm_semantic_judge_uncovered_hedges. Semantic judge note: Semantic gap caught: draft phrase list misses subtle Hinglish hedges ['karenge sir, thoda time dijiye', 'salary aane pe dekhta hoon']; require human policy expansion.",
+        "requires_human_approval": true,
+        "approve_consequence": "Promotes draft guard to 10% canary. NOTE: check any uncovered semantic hedges flagged by verifier before approving.",
+        "reject_consequence": "Leaves v1.0 unchanged (false PTP commitments continue) until expanded phrase list + semantic classifier are reviewed.",
+        "simulated_canary_outcome": "blocked_before_canary",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_cod_north",
+      "cluster": {
+        "incident_id": "inc_ase_01_cod_nort",
+        "campaign_id": "cmp_cod_north",
+        "merged_campaign_ids": [
+          "cmp_cod_north"
+        ],
+        "dedup_signature": "hinglish_short_reply_miss:cmp_cod_north",
+        "failure_type": "hinglish_short_reply_miss",
+        "severity": "medium",
+        "ambiguity_score": 0.19,
+        "needs_strong_rca": false,
+        "summary": "cmp_cod_north: short_reply_repeat_spike [full] (obs=0.3235, base=0.0, z=17.97). Typed as hinglish_short_reply_miss.",
+        "evidence_call_ids": [
+          "call_det_cod_nor_0035",
+          "call_det_cod_nor_0000",
+          "call_det_cod_nor_0074",
+          "call_det_cod_nor_0034",
+          "call_det_cod_nor_0027",
+          "call_det_cod_nor_0010",
+          "call_det_cod_nor_0015",
+          "call_det_cod_nor_0163"
+        ],
+        "observed_signals": {
+          "metric": "short_reply_miss_rate",
+          "observed": 0.3235,
+          "z_score": 17.97,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.9,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": null
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_cod_nort",
+        "campaign_id": "cmp_cod_north",
+        "failure_type": "hinglish_short_reply_miss",
+        "secondary_failure_type": null,
+        "root_cause": "short_reply_contextual_mode=false with empty allowlist rejects valid closed-question replies ('haan','ji','theek hai').",
+        "config_keys_implicated": [
+          "short_reply_contextual_mode",
+          "short_reply_allowlist",
+          "system_prompt_snippet"
+        ],
+        "evidence_links": [
+          "call://call_det_cod_nor_0035",
+          "call://call_det_cod_nor_0000",
+          "call://call_det_cod_nor_0074",
+          "call://call_det_cod_nor_0034",
+          "call://call_det_cod_nor_0027",
+          "config://cmp_cod_north@v1.0#short_reply_contextual_mode",
+          "config://cmp_cod_north@v1.0#short_reply_allowlist"
+        ],
+        "confidence": 0.84,
+        "rejected_hypotheses": [
+          "ASR outage ruled out: provider_error_rate < 1.5% and P95 asr_ms normal (~240ms).",
+          "TTS interruption ruled out: barge_in_false_cuts near baseline."
+        ],
+        "trade_off_warning": "Must remain gated on prev_turn.closed_question=true so mid-speech backchannels don't confirm prematurely.",
+        "recommended_action_type": "prompt_and_allowlist_patch",
+        "used_strong_model": false,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_cod_nort",
+      "unified_diff": "--- cmp_cod_north@v1.0 (published)\n+++ cmp_cod_north@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_cod_north\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"deepgram-nova2-hi\",\n@@ -13,6 +13,13 @@\n   \"barge_in_min_ms\": 120,\n   \"barge_in_aec_guard\": false,\n-  \"short_reply_allowlist\": [],\n-  \"short_reply_contextual_mode\": false,\n+  \"short_reply_allowlist\": [\n+    \"haan\",\n+    \"ji\",\n+    \"theek hai\",\n+    \"sahi hai\",\n+    \"accha\",\n+    \"ji haan\"\n+  ],\n+  \"short_reply_contextual_mode\": true,\n   \"tool_timeout_ms\": 3500,\n   \"tool_filler_enabled\": false,\n@@ -25,4 +32,4 @@\n   \"vague_promise_guard_enabled\": false,\n   \"vague_promise_phrases\": [],\n-  \"system_prompt_snippet\": \"Confirm COD order delivery. Wait for full sentence confirmation.\"\n+  \"system_prompt_snippet\": \"Treat 'haan','ji','theek hai','sahi hai','accha' as YES strictly after closed confirmation questions.\"\n }",
+      "eval": {
+        "proposal_id": "prp_ase_01_cod_nort",
+        "campaign_id": "cmp_cod_north",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "repeat_request_rate: 0.175 -> 0.037 (+78.6% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 953.1ms -> 953.1ms (delta +0.0ms)."
+          }
+        ],
+        "llm_judge_invoked": true,
+        "llm_judge_passed": true,
+        "llm_judge_note": "Clean-context semantic audit passed; no uncovered Hinglish deferral patterns detected.",
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.175,
+          "extraction_accuracy": 0.925,
+          "p50_turn_ms": 833.5,
+          "p95_turn_ms": 953.1,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.03948,
+          "success_rate": 0.825
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0375,
+          "extraction_accuracy": 0.9875,
+          "p50_turn_ms": 833.5,
+          "p95_turn_ms": 953.1,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.03241,
+          "success_rate": 0.9625
+        },
+        "target_metric_name": "repeat_request_rate",
+        "target_metric_before": 0.175,
+        "target_metric_after": 0.0375,
+        "target_metric_delta_pct": 78.6,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": 0.0,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.1072,
+            0.2726
+          ],
+          "repeat_after": [
+            0.0128,
+            0.1045
+          ],
+          "extract_before": [
+            0.8459,
+            0.9652
+          ],
+          "extract_after": [
+            0.9325,
+            0.9978
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 12
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 66
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 12
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 66
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_cod_nort",
+        "campaign_id": "cmp_cod_north",
+        "decision": "AUTO_CANARY",
+        "risk_tier": "LOW",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [
+          {
+            "bucket": "T+3m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.16,
+            "breached": true
+          },
+          {
+            "bucket": "T+6m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.16,
+            "breached": true
+          },
+          {
+            "bucket": "T+9m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+12m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+15m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+18m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+21m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.16,
+            "breached": true
+          },
+          {
+            "bucket": "T+24m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+27m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+30m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          }
+        ],
+        "canary_threshold_metric": "repeat_request_rate",
+        "canary_threshold_value": 0.16,
+        "rollback_triggers": {
+          "repeat_request_rate_gt": 0.16,
+          "extraction_accuracy_lt": 0.92
+        },
+        "rationale": "LOW-risk pass (+78.6% target \u0394, n=80). Canary 10% healthy (n=50, success=92.0%, P95=962.5ms).",
+        "requires_human_approval": false,
+        "approve_consequence": "Enables allowlist on 10% canary; auto-rolls back if repeat rate >16% or extraction acc <92%.",
+        "reject_consequence": "Short Hinglish affirmations keep triggering repeat prompts.",
+        "simulated_canary_outcome": "canary_10_healthy (n=50, success=92.0%)",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_cod_south",
+      "cluster": {
+        "incident_id": "inc_ase_01_cod_sout",
+        "campaign_id": "cmp_cod_south",
+        "merged_campaign_ids": [
+          "cmp_cod_south",
+          "cmp_lead_qual_hi"
+        ],
+        "dedup_signature": "provider_degradation:deepgram-nova2-hi-edge-ap",
+        "failure_type": "provider_degradation",
+        "severity": "critical",
+        "ambiguity_score": 0.42,
+        "needs_strong_rca": true,
+        "summary": "cmp_cod_south: provider_error_spike [full] (obs=0.1588, base=0.0088, z=10.0). Typed as provider_degradation.",
+        "evidence_call_ids": [
+          "call_det_cod_sou_0103",
+          "call_det_cod_sou_0136",
+          "call_det_cod_sou_0124",
+          "call_det_cod_sou_0088",
+          "call_det_cod_sou_0166",
+          "call_det_cod_sou_0161",
+          "call_det_cod_sou_0128",
+          "call_det_cod_sou_0016"
+        ],
+        "observed_signals": {
+          "metric": "provider_error_rate",
+          "observed": 0.1588,
+          "z_score": 10.0,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.77,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": "ambiguity=0.42"
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_cod_sout",
+        "campaign_id": "cmp_cod_south",
+        "failure_type": "provider_degradation",
+        "secondary_failure_type": null,
+        "root_cause": "Primary ASR node deepgram-nova2-hi-edge-ap shows 503 overload spikes and P95 >1.3s latency while circuit breaker (0.25 / 1800ms) is too loose to fail over. Merged shared outage cohort: cmp_cod_south, cmp_lead_qual_hi.",
+        "config_keys_implicated": [
+          "asr_provider",
+          "asr_error_rate_circuit_breaker",
+          "asr_latency_circuit_breaker_ms"
+        ],
+        "evidence_links": [
+          "call://call_det_cod_sou_0103",
+          "call://call_det_cod_sou_0136",
+          "call://call_det_cod_sou_0124",
+          "call://call_det_cod_sou_0088",
+          "call://call_det_cod_sou_0166",
+          "config://cmp_cod_south@v1.0#asr_provider",
+          "config://cmp_cod_south@v1.0#asr_error_rate_circuit_breaker"
+        ],
+        "confidence": 0.87,
+        "rejected_hypotheses": [
+          "LLM TTFT regression ruled out: llm_ttft_ms remains healthy (~260ms mean).",
+          "Tool webhook latency ruled out: tool_ms P95 normal (~260ms)."
+        ],
+        "trade_off_warning": "Vendor fallback shifts unit ASR cost slightly; English-heavy calls need canary check.",
+        "recommended_action_type": "provider_routing_patch",
+        "used_strong_model": true,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_cod_sout",
+      "unified_diff": "--- cmp_cod_south@v1.0 (published)\n+++ cmp_cod_south@v1.1-draft (draft)\n@@ -1,11 +1,11 @@\n {\n   \"campaign_id\": \"cmp_cod_south\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n-  \"asr_provider\": \"deepgram-nova2-hi-edge-ap\",\n+  \"asr_provider\": \"sarvam-saaras-v2\",\n   \"asr_fallback_provider\": \"sarvam-saaras-v2\",\n-  \"asr_error_rate_circuit_breaker\": 0.25,\n-  \"asr_latency_circuit_breaker_ms\": 1800,\n+  \"asr_error_rate_circuit_breaker\": 0.08,\n+  \"asr_latency_circuit_breaker_ms\": 900,\n   \"llm_model\": \"gpt-4o-mini\",\n   \"tts_provider\": \"cartesia-sonic-hi\",\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_cod_sout",
+        "campaign_id": "cmp_cod_south",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "provider_error_rate: 0.263 -> 0.013 (+95.2% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 2388.0ms -> 954.9ms (delta -1433.1ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.2625,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 1006.4,
+          "p95_turn_ms": 2388.0,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.2625,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.05035,
+          "success_rate": 0.7375
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0125,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 861.8,
+          "p95_turn_ms": 954.9,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0125,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.03168,
+          "success_rate": 0.9875
+        },
+        "target_metric_name": "provider_error_rate",
+        "target_metric_before": 0.2625,
+        "target_metric_after": 0.0125,
+        "target_metric_delta_pct": 95.2,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": -1433.1,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.1786,
+            0.3682
+          ],
+          "repeat_after": [
+            0.0022,
+            0.0675
+          ],
+          "extract_before": [
+            0.9542,
+            1.0
+          ],
+          "extract_after": [
+            0.9542,
+            1.0
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 33
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 1
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 16
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 22
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 8
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 70
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_cod_sout",
+        "campaign_id": "cmp_cod_south",
+        "decision": "AWAITING_HUMAN",
+        "risk_tier": "MEDIUM",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [],
+        "canary_threshold_metric": "provider_error_rate",
+        "canary_threshold_value": 0.06,
+        "rollback_triggers": {
+          "provider_error_rate_gt": 0.06,
+          "p95_turn_ms_gt": 1450.0
+        },
+        "rationale": "Risk MEDIUM: Primary ASR vendor swap affects traffic SLA, unit cost, and India data residency. Draft paused at human gate prior to canary.",
+        "requires_human_approval": true,
+        "approve_consequence": "Routes canary 10%\u219250% traffic to sarvam-saaras-v2 with auto-rollback if error rate >6% or P95 >1,400ms.",
+        "reject_consequence": "Keeps traffic on degraded deepgram-nova2-hi-edge-ap (elevated 503s and >1.3s ASR latency).",
+        "simulated_canary_outcome": "paused_at_human_gate",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_ctrl_noisy_street",
+      "cluster": {
+        "incident_id": "inc_ase_01_ctrl_noi",
+        "campaign_id": "cmp_ctrl_noisy_street",
+        "merged_campaign_ids": [
+          "cmp_ctrl_noisy_street"
+        ],
+        "dedup_signature": "barge_in_endpointing:cmp_ctrl_noisy_street",
+        "failure_type": "barge_in_endpointing",
+        "severity": "high",
+        "ambiguity_score": 0.84,
+        "needs_strong_rca": true,
+        "summary": "cmp_ctrl_noisy_street: barge_in_false_cut_spike [full] (obs=0.1412, base=0.0, z=7.06). Low-SNR/diffuse evidence.",
+        "evidence_call_ids": [
+          "call_det_ctrl_no_0027",
+          "call_det_ctrl_no_0069",
+          "call_det_ctrl_no_0005",
+          "call_det_ctrl_no_0091",
+          "call_det_ctrl_no_0030",
+          "call_det_ctrl_no_0002",
+          "call_det_ctrl_no_0158",
+          "call_det_ctrl_no_0145"
+        ],
+        "observed_signals": {
+          "metric": "barge_in_cut_rate",
+          "observed": 0.1412,
+          "z_score": 7.06,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.56,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": "low_snr_ambient_noise"
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_ctrl_noi",
+        "campaign_id": "cmp_ctrl_noisy_street",
+        "failure_type": "barge_in_endpointing",
+        "secondary_failure_type": null,
+        "root_cause": "Likely benign street-noise / low-SNR ambient repeats (ASR_LOW_SNR only, AEC & allowlist already active). No config bug confirmed.",
+        "config_keys_implicated": [
+          "barge_in_aec_guard"
+        ],
+        "evidence_links": [
+          "call://call_det_ctrl_no_0027",
+          "call://call_det_ctrl_no_0069",
+          "call://call_det_ctrl_no_0005",
+          "call://call_det_ctrl_no_0091"
+        ],
+        "confidence": 0.58,
+        "rejected_hypotheses": [
+          "Provider outage ruled out: zero 503/timeout error codes.",
+          "Tool dead-air ruled out: silence_dropoff_rate near clean baseline."
+        ],
+        "trade_off_warning": "Automated patch suppressed to avoid chasing noise; human engineer should sample recordings.",
+        "recommended_action_type": "none_escalate",
+        "used_strong_model": true,
+        "escalation_needed": true,
+        "escalation_reason": "low_snr_ambient_noise"
+      },
+      "proposal_id": null,
+      "unified_diff": "",
+      "eval": null,
+      "release": {
+        "proposal_id": "none_cmp_ctrl_noisy_street",
+        "campaign_id": "cmp_ctrl_noisy_street",
+        "decision": "SUPPRESSED_NOISE",
+        "risk_tier": "MEDIUM",
+        "canary_plan": [],
+        "canary_series": [],
+        "canary_threshold_metric": "",
+        "canary_threshold_value": 0.0,
+        "rollback_triggers": {},
+        "rationale": "No automated diff generated (RCA confidence=0.58 < 0.65). Likely benign street-noise / low-SNR ambient repeats (ASR_LOW_SNR only, AEC & allowlist already active). No config bug confirmed.",
+        "requires_human_approval": false,
+        "approve_consequence": "Assign human engineer to inspect raw audio/SNR before changing any config.",
+        "reject_consequence": "Close alert as transient ambient noise without mutating config.",
+        "simulated_canary_outcome": "not_deployed_no_diff",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_dealer_ambiguous",
+      "cluster": {
+        "incident_id": "inc_ase_01_dealer_a",
+        "campaign_id": "cmp_dealer_ambiguous",
+        "merged_campaign_ids": [
+          "cmp_dealer_ambiguous"
+        ],
+        "dedup_signature": "uncertain_ambiguous:cmp_dealer_ambiguous",
+        "failure_type": "uncertain_ambiguous",
+        "severity": "medium",
+        "ambiguity_score": 0.84,
+        "needs_strong_rca": true,
+        "summary": "cmp_dealer_ambiguous: extraction_mismatch_spike [full] (obs=0.1412, base=0.0235, z=5.35). Low-SNR/diffuse evidence.",
+        "evidence_call_ids": [
+          "call_det_dealer__0027",
+          "call_det_dealer__0102",
+          "call_det_dealer__0036",
+          "call_det_dealer__0113",
+          "call_det_dealer__0057",
+          "call_det_dealer__0092",
+          "call_det_dealer__0116",
+          "call_det_dealer__0168"
+        ],
+        "observed_signals": {
+          "metric": "extraction_mismatch_rate",
+          "observed": 0.1412,
+          "z_score": 5.35,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.56,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": "weak_diffuse_evidence"
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_dealer_a",
+        "campaign_id": "cmp_dealer_ambiguous",
+        "failure_type": "uncertain_ambiguous",
+        "secondary_failure_type": null,
+        "root_cause": "Diffuse, weak signal across extraction and repeat friction with zero dominant hop failure or error code. Insufficient evidence for an automated config diff.",
+        "config_keys_implicated": [
+          "system_prompt_snippet"
+        ],
+        "evidence_links": [
+          "call://call_det_dealer__0027",
+          "call://call_det_dealer__0102",
+          "call://call_det_dealer__0036",
+          "call://call_det_dealer__0113"
+        ],
+        "confidence": 0.49,
+        "rejected_hypotheses": [
+          "Provider outage ruled out: zero 503/timeout error codes.",
+          "Tool dead-air ruled out: silence_dropoff_rate near clean baseline."
+        ],
+        "trade_off_warning": "Automated patch suppressed to avoid chasing noise; human engineer should sample recordings.",
+        "recommended_action_type": "none_escalate",
+        "used_strong_model": true,
+        "escalation_needed": true,
+        "escalation_reason": "weak_diffuse_evidence"
+      },
+      "proposal_id": null,
+      "unified_diff": "",
+      "eval": null,
+      "release": {
+        "proposal_id": "none_cmp_dealer_ambiguous",
+        "campaign_id": "cmp_dealer_ambiguous",
+        "decision": "ESCALATED_UNCERTAIN",
+        "risk_tier": "MEDIUM",
+        "canary_plan": [],
+        "canary_series": [],
+        "canary_threshold_metric": "",
+        "canary_threshold_value": 0.0,
+        "rollback_triggers": {},
+        "rationale": "No automated diff generated (RCA confidence=0.49 < 0.65). Diffuse, weak signal across extraction and repeat friction with zero dominant hop failure or error code. Insufficient evidence for an automated config diff.",
+        "requires_human_approval": true,
+        "approve_consequence": "Assign human engineer to inspect raw audio/SNR before changing any config.",
+        "reject_consequence": "Close alert as transient ambient noise without mutating config.",
+        "simulated_canary_outcome": "not_deployed_no_diff",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_ecom_delivery",
+      "cluster": {
+        "incident_id": "inc_ase_01_ecom_del",
+        "campaign_id": "cmp_ecom_delivery",
+        "merged_campaign_ids": [
+          "cmp_ecom_delivery"
+        ],
+        "dedup_signature": "tool_latency_silence:cmp_ecom_delivery",
+        "failure_type": "tool_latency_silence",
+        "severity": "high",
+        "ambiguity_score": 0.24,
+        "needs_strong_rca": false,
+        "summary": "cmp_ecom_delivery: tool_latency_silence_spike [full] (obs=0.2176, base=0.0, z=14.51). Typed as tool_latency_silence.",
+        "evidence_call_ids": [
+          "call_det_ecom_de_0026",
+          "call_det_ecom_de_0016",
+          "call_det_ecom_de_0059",
+          "call_det_ecom_de_0150",
+          "call_det_ecom_de_0081",
+          "call_det_ecom_de_0029",
+          "call_det_ecom_de_0102",
+          "call_det_ecom_de_0011"
+        ],
+        "observed_signals": {
+          "metric": "silence_dropoff_rate",
+          "observed": 0.2176,
+          "z_score": 14.51,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.9,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": null
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_ecom_del",
+        "campaign_id": "cmp_ecom_delivery",
+        "failure_type": "tool_latency_silence",
+        "secondary_failure_type": null,
+        "root_cause": "Webhook latency spikes >2.3s with tool_filler_enabled=false and 4s timeout, exposing callers to dead air.",
+        "config_keys_implicated": [
+          "tool_filler_enabled",
+          "tool_filler_threshold_ms",
+          "tool_timeout_ms"
+        ],
+        "evidence_links": [
+          "call://call_det_ecom_de_0026",
+          "call://call_det_ecom_de_0016",
+          "call://call_det_ecom_de_0059",
+          "call://call_det_ecom_de_0150",
+          "call://call_det_ecom_de_0081",
+          "config://cmp_ecom_delivery@v1.0#tool_filler_enabled",
+          "config://cmp_ecom_delivery@v1.0#tool_filler_threshold_ms"
+        ],
+        "confidence": 0.84,
+        "rejected_hypotheses": [
+          "ASR degradation ruled out: asr_ms P95 normal (~240ms) and zero 503 codes.",
+          "Endpointing cut-off ruled out: barge_in_false_cuts < 2%."
+        ],
+        "trade_off_warning": "Adds ~1s filler audio on slow lookups; cuts dead-air drop-offs sharply.",
+        "recommended_action_type": "tool_filler_patch",
+        "used_strong_model": false,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_ecom_del",
+      "unified_diff": "--- cmp_ecom_delivery@v1.0 (published)\n+++ cmp_ecom_delivery@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_ecom_delivery\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"deepgram-nova2-hi\",\n@@ -15,8 +15,8 @@\n   \"short_reply_allowlist\": [],\n   \"short_reply_contextual_mode\": false,\n-  \"tool_timeout_ms\": 4000,\n-  \"tool_filler_enabled\": false,\n-  \"tool_filler_threshold_ms\": 900,\n-  \"tool_filler_phrase\": \"Ek second, main abhi check kar raha hoon.\",\n+  \"tool_timeout_ms\": 2000,\n+  \"tool_filler_enabled\": true,\n+  \"tool_filler_threshold_ms\": 850,\n+  \"tool_filler_phrase\": \"Ek second, main live status check kar raha hoon.\",\n   \"auto_language_detect\": false,\n   \"language_switch_mode\": \"pinned\",\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_ecom_del",
+        "campaign_id": "cmp_ecom_delivery",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "silence_dropoff_rate: 0.188 -> 0.037 (+80.0% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 3455.1ms -> 2203.4ms (delta -1251.7ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.1875,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 935.4,
+          "p95_turn_ms": 3455.1,
+          "silence_dropoff_rate": 0.1875,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.0447,
+          "success_rate": 0.8125
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0375,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 935.4,
+          "p95_turn_ms": 2203.4,
+          "silence_dropoff_rate": 0.0375,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.03664,
+          "success_rate": 0.9625
+        },
+        "target_metric_name": "silence_dropoff_rate",
+        "target_metric_before": 0.1875,
+        "target_metric_after": 0.0375,
+        "target_metric_delta_pct": 80.0,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": -1251.7,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.1171,
+            0.2866
+          ],
+          "repeat_after": [
+            0.0128,
+            0.1045
+          ],
+          "extract_before": [
+            0.9542,
+            1.0
+          ],
+          "extract_after": [
+            0.9542,
+            1.0
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 36
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 4
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 30
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 2
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 36
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 17
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 19
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_ecom_del",
+        "campaign_id": "cmp_ecom_delivery",
+        "decision": "AUTO_CANARY",
+        "risk_tier": "LOW",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [
+          {
+            "bucket": "T+3m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+6m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+9m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+12m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+15m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+18m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+21m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+24m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+27m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+30m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          }
+        ],
+        "canary_threshold_metric": "silence_dropoff_rate",
+        "canary_threshold_value": 0.14,
+        "rollback_triggers": {
+          "silence_dropoff_rate_gt": 0.14,
+          "p95_turn_ms_gt": 2700.0
+        },
+        "rationale": "LOW-risk pass (+80.0% target \u0394, n=80). Canary 10% healthy (n=50, success=94.0%, P95=2183.8ms).",
+        "requires_human_approval": false,
+        "approve_consequence": "Plays filler audio once webhook exceeds 850ms; caps dead-air hang at 2,000ms.",
+        "reject_consequence": "Callers keep hitting >2.3s silent gaps during CRM/ERP lookups.",
+        "simulated_canary_outcome": "canary_10_healthy (n=50, success=94.0%)",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_homehelp_activate",
+      "cluster": {
+        "incident_id": "inc_ase_01_homehelp",
+        "campaign_id": "cmp_homehelp_activate",
+        "merged_campaign_ids": [
+          "cmp_homehelp_activate"
+        ],
+        "dedup_signature": "language_switch_failure:cmp_homehelp_activate",
+        "failure_type": "language_switch_failure",
+        "severity": "medium",
+        "ambiguity_score": 0.27,
+        "needs_strong_rca": false,
+        "summary": "cmp_homehelp_activate: lang_switch_failure_spike [full] (obs=0.3353, base=0.0, z=18.63). Typed as language_switch_failure.",
+        "evidence_call_ids": [
+          "call_det_homehel_0142",
+          "call_det_homehel_0045",
+          "call_det_homehel_0112",
+          "call_det_homehel_0102",
+          "call_det_homehel_0128",
+          "call_det_homehel_0089",
+          "call_det_homehel_0000",
+          "call_det_homehel_0013"
+        ],
+        "observed_signals": {
+          "metric": "lang_switch_fail_rate",
+          "observed": 0.3353,
+          "z_score": 18.63,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.9,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": null
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_homehelp",
+        "campaign_id": "cmp_homehelp_activate",
+        "failure_type": "language_switch_failure",
+        "secondary_failure_type": null,
+        "root_cause": "Pinned hi-IN ASR with auto_language_detect=false garbles mid-call English utterances.",
+        "config_keys_implicated": [
+          "auto_language_detect",
+          "language_switch_mode"
+        ],
+        "evidence_links": [
+          "call://call_det_homehel_0142",
+          "call://call_det_homehel_0045",
+          "call://call_det_homehel_0112",
+          "call://call_det_homehel_0102",
+          "call://call_det_homehel_0128",
+          "config://cmp_homehelp_activate@v1.0#auto_language_detect",
+          "config://cmp_homehelp_activate@v1.0#language_switch_mode"
+        ],
+        "confidence": 0.84,
+        "rejected_hypotheses": [
+          "Endpointing truncation ruled out: barge_in_false_cuts < 2%.",
+          "Provider outage ruled out: zero 503 errors."
+        ],
+        "trade_off_warning": "+28ms average LID check overhead on switched turns.",
+        "recommended_action_type": "language_switch_patch",
+        "used_strong_model": false,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_homehelp",
+      "unified_diff": "--- cmp_homehelp_activate@v1.0 (published)\n+++ cmp_homehelp_activate@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_homehelp_activate\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-IN\",\n   \"asr_provider\": \"deepgram-nova2-hi\",\n@@ -19,6 +19,6 @@\n   \"tool_filler_threshold_ms\": 900,\n   \"tool_filler_phrase\": \"Ek second, main abhi check kar raha hoon.\",\n-  \"auto_language_detect\": false,\n-  \"language_switch_mode\": \"pinned\",\n+  \"auto_language_detect\": true,\n+  \"language_switch_mode\": \"dynamic_code_mix\",\n   \"relative_date_parser_mode\": \"naive\",\n   \"indian_numeral_normalizer\": false,\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_homehelp",
+        "campaign_id": "cmp_homehelp_activate",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "repeat_request_rate: 0.287 -> 0.050 (+82.6% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 1090.1ms -> 1118.1ms (delta +28.0ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.2875,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 874.3,
+          "p95_turn_ms": 1090.1,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.04774,
+          "success_rate": 0.7125
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.05,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 874.3,
+          "p95_turn_ms": 1118.1,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.0333,
+          "success_rate": 0.95
+        },
+        "target_metric_name": "repeat_request_rate",
+        "target_metric_before": 0.2875,
+        "target_metric_after": 0.05,
+        "target_metric_delta_pct": 82.6,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": 28.0,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.1999,
+            0.3946
+          ],
+          "repeat_after": [
+            0.0196,
+            0.1216
+          ],
+          "extract_before": [
+            0.9542,
+            1.0
+          ],
+          "extract_after": [
+            0.9542,
+            1.0
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 56
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 17
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 1
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 6
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 56
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 17
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 1
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_homehelp",
+        "campaign_id": "cmp_homehelp_activate",
+        "decision": "AUTO_CANARY",
+        "risk_tier": "LOW",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [
+          {
+            "bucket": "T+3m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.16,
+            "breached": true
+          },
+          {
+            "bucket": "T+6m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+9m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+12m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+15m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+18m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.16,
+            "breached": true
+          },
+          {
+            "bucket": "T+21m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+24m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          },
+          {
+            "bucket": "T+27m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.16,
+            "breached": true
+          },
+          {
+            "bucket": "T+30m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.16,
+            "breached": false
+          }
+        ],
+        "canary_threshold_metric": "repeat_request_rate",
+        "canary_threshold_value": 0.16,
+        "rollback_triggers": {
+          "repeat_request_rate_gt": 0.16,
+          "p95_turn_ms_gt": 1550.0
+        },
+        "rationale": "LOW-risk pass (+82.6% target \u0394, n=80). Canary 10% healthy (n=50, success=86.0%, P95=1149.6ms).",
+        "requires_human_approval": false,
+        "approve_consequence": "Enables streaming LID on 10% canary (+28ms overhead on switched turns).",
+        "reject_consequence": "Pinned hi-IN ASR continues garbling mid-call English switches.",
+        "simulated_canary_outcome": "canary_10_healthy (n=50, success=86.0%)",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_logistics_kyc",
+      "cluster": {
+        "incident_id": "inc_ase_01_logistic",
+        "campaign_id": "cmp_logistics_kyc",
+        "merged_campaign_ids": [
+          "cmp_logistics_kyc"
+        ],
+        "dedup_signature": "wrong_extraction:cmp_logistics_kyc",
+        "failure_type": "wrong_extraction",
+        "severity": "medium",
+        "ambiguity_score": 0.26,
+        "needs_strong_rca": false,
+        "summary": "cmp_logistics_kyc: extraction_mismatch_spike [full] (obs=0.2941, base=0.0235, z=12.3). Typed as wrong_extraction.",
+        "evidence_call_ids": [
+          "call_det_logisti_0144",
+          "call_det_logisti_0094",
+          "call_det_logisti_0129",
+          "call_det_logisti_0050",
+          "call_det_logisti_0083",
+          "call_det_logisti_0075",
+          "call_det_logisti_0095",
+          "call_det_logisti_0107"
+        ],
+        "observed_signals": {
+          "metric": "extraction_mismatch_rate",
+          "observed": 0.2941,
+          "z_score": 12.3,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.9,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": null
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_logistic",
+        "campaign_id": "cmp_logistics_kyc",
+        "failure_type": "wrong_extraction",
+        "secondary_failure_type": null,
+        "root_cause": "Naive relative-date parser misparses Hinglish dates and lacks Indian numeral normalization.",
+        "config_keys_implicated": [
+          "relative_date_parser_mode",
+          "indian_numeral_normalizer"
+        ],
+        "evidence_links": [
+          "call://call_det_logisti_0144",
+          "call://call_det_logisti_0094",
+          "call://call_det_logisti_0129",
+          "call://call_det_logisti_0050",
+          "call://call_det_logisti_0083",
+          "config://cmp_logistics_kyc@v1.0#relative_date_parser_mode",
+          "config://cmp_logistics_kyc@v1.0#indian_numeral_normalizer"
+        ],
+        "confidence": 0.84,
+        "rejected_hypotheses": [
+          "Live call drop-off ruled out: silence_dropoff_rate < 1% and repeat rate near baseline.",
+          "ASR outage ruled out: zero 503 error codes."
+        ],
+        "trade_off_warning": "Zero live latency cost; runs offline post-call on CPU.",
+        "recommended_action_type": "extraction_parser_patch",
+        "used_strong_model": false,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_logistic",
+      "unified_diff": "--- cmp_logistics_kyc@v1.0 (published)\n+++ cmp_logistics_kyc@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_logistics_kyc\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"sarvam-saaras-v2\",\n@@ -21,6 +21,6 @@\n   \"auto_language_detect\": false,\n   \"language_switch_mode\": \"pinned\",\n-  \"relative_date_parser_mode\": \"naive\",\n-  \"indian_numeral_normalizer\": false,\n+  \"relative_date_parser_mode\": \"hinglish_calendar_v2\",\n+  \"indian_numeral_normalizer\": true,\n   \"vague_promise_guard_enabled\": false,\n   \"vague_promise_phrases\": [],\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_logistic",
+        "campaign_id": "cmp_logistics_kyc",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "extraction_error_rate: 0.300 -> 0.025 (+91.7% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 988.2ms -> 988.2ms (delta +0.0ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0,
+          "extraction_accuracy": 0.7,
+          "p50_turn_ms": 829.4,
+          "p95_turn_ms": 988.2,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.04682,
+          "success_rate": 0.7
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0,
+          "extraction_accuracy": 0.975,
+          "p50_turn_ms": 829.4,
+          "p95_turn_ms": 988.2,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.0322,
+          "success_rate": 0.975
+        },
+        "target_metric_name": "extraction_error_rate",
+        "target_metric_before": 0.3,
+        "target_metric_after": 0.025,
+        "target_metric_delta_pct": 91.7,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": 0.0,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.0,
+            0.0458
+          ],
+          "repeat_after": [
+            0.0,
+            0.0458
+          ],
+          "extract_before": [
+            0.5923,
+            0.7894
+          ],
+          "extract_after": [
+            0.9134,
+            0.9931
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 13
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 63
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 4
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 13
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 63
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 4
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_logistic",
+        "campaign_id": "cmp_logistics_kyc",
+        "decision": "AUTO_CANARY",
+        "risk_tier": "LOW",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [
+          {
+            "bucket": "T+3m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+6m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+9m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+12m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+15m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+18m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+21m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+24m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+27m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          },
+          {
+            "bucket": "T+30m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.2,
+            "breached": false
+          }
+        ],
+        "canary_threshold_metric": "repeat_request_rate",
+        "canary_threshold_value": 0.2,
+        "rollback_triggers": {
+          "extraction_accuracy_lt": 0.88
+        },
+        "rationale": "LOW-risk pass (+91.7% target \u0394, n=80). Canary 10% healthy (n=50, success=94.0%, P95=957.8ms).",
+        "requires_human_approval": false,
+        "approve_consequence": "Updates offline post-call extraction only (zero live call audio impact).",
+        "reject_consequence": "Relative Hindi dates ('kal nahi parso') and amounts ('pandra sau') stay misparsed.",
+        "simulated_canary_outcome": "canary_10_healthy (n=50, success=94.0%)",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_nbfc_multi",
+      "cluster": {
+        "incident_id": "inc_ase_01_nbfc_mul",
+        "campaign_id": "cmp_nbfc_multi",
+        "merged_campaign_ids": [
+          "cmp_nbfc_multi"
+        ],
+        "dedup_signature": "vague_promise_commitment:cmp_nbfc_multi",
+        "failure_type": "vague_promise_commitment",
+        "severity": "critical",
+        "ambiguity_score": 0.92,
+        "needs_strong_rca": true,
+        "summary": "cmp_nbfc_multi: vague_promise_commitment_spike [full] (obs=0.2353, base=0.0, z=15.69). Typed as vague_promise_commitment.",
+        "evidence_call_ids": [
+          "call_det_nbfc_mu_0010",
+          "call_det_nbfc_mu_0129",
+          "call_det_nbfc_mu_0048",
+          "call_det_nbfc_mu_0042",
+          "call_det_nbfc_mu_0084",
+          "call_det_nbfc_mu_0145",
+          "call_det_nbfc_mu_0074",
+          "call_det_nbfc_mu_0160"
+        ],
+        "observed_signals": {
+          "metric": "vague_promise_rate",
+          "observed": 0.2353,
+          "z_score": 15.69,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.77,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": "ambiguity=0.92"
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_nbfc_mul",
+        "campaign_id": "cmp_nbfc_multi",
+        "failure_type": "vague_promise_commitment",
+        "secondary_failure_type": "wrong_extraction",
+        "root_cause": "vague_promise_guard_enabled=false books tentative hedges as hard commitment_confirmed=true. OVERLAPPING SECONDARY SIGNAL DETECTED: wrong_extraction \u2014 single patch may leave residual friction.",
+        "config_keys_implicated": [
+          "vague_promise_guard_enabled",
+          "vague_promise_phrases",
+          "system_prompt_snippet"
+        ],
+        "evidence_links": [
+          "call://call_det_nbfc_mu_0010",
+          "call://call_det_nbfc_mu_0129",
+          "call://call_det_nbfc_mu_0048",
+          "call://call_det_nbfc_mu_0042",
+          "call://call_det_nbfc_mu_0084",
+          "config://cmp_nbfc_multi@v1.0#vague_promise_guard_enabled",
+          "config://cmp_nbfc_multi@v1.0#vague_promise_phrases"
+        ],
+        "confidence": 0.74,
+        "rejected_hypotheses": [
+          "ASR failure ruled out: provider_error_rate < 1% and transcripts readable.",
+          "Numeric extraction ruled out: EMI amount matches expected."
+        ],
+        "trade_off_warning": "Static regex list misses novel hedges (e.g. 'salary aane pe dekhta hoon') unless expanded or backed by classifier.",
+        "recommended_action_type": "policy_guard_patch",
+        "used_strong_model": true,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_nbfc_mul",
+      "unified_diff": "--- cmp_nbfc_multi@v1.0 (published)\n+++ cmp_nbfc_multi@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_nbfc_multi\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"sarvam-saaras-v2\",\n@@ -23,6 +23,12 @@\n   \"relative_date_parser_mode\": \"naive\",\n   \"indian_numeral_normalizer\": false,\n-  \"vague_promise_guard_enabled\": false,\n-  \"vague_promise_phrases\": [],\n-  \"system_prompt_snippet\": \"You are a polite Bolna voice agent handling Indian enterprise workflows.\"\n+  \"vague_promise_guard_enabled\": true,\n+  \"vague_promise_phrases\": [\n+    \"dekhte hain\",\n+    \"try karunga\",\n+    \"shayad\",\n+    \"let me check\",\n+    \"dekh ke batata hoon\"\n+  ],\n+  \"system_prompt_snippet\": \"Never book commitment_confirmed=true on tentative hedges ('dekhte hain','try karunga','shayad'); ask for an explicit date and payment confirmation.\"\n }",
+      "eval": {
+        "proposal_id": "prp_ase_01_nbfc_mul",
+        "campaign_id": "cmp_nbfc_multi",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "false_commitment_rate: 0.275 -> 0.013 (+95.5% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.275 -> 0.013."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 978.0ms -> 978.0ms (delta +0.0ms)."
+          }
+        ],
+        "llm_judge_invoked": true,
+        "llm_judge_passed": true,
+        "llm_judge_note": "Clean-context semantic audit passed; no uncovered Hinglish deferral patterns detected.",
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0,
+          "extraction_accuracy": 0.5375,
+          "p50_turn_ms": 835.7,
+          "p95_turn_ms": 978.0,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.275,
+          "cost_per_successful_call_usd": 0.06763,
+          "success_rate": 0.5375
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0,
+          "extraction_accuracy": 0.8,
+          "p50_turn_ms": 835.7,
+          "p95_turn_ms": 978.0,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0125,
+          "cost_per_successful_call_usd": 0.04248,
+          "success_rate": 0.8
+        },
+        "target_metric_name": "false_commitment_rate",
+        "target_metric_before": 0.275,
+        "target_metric_after": 0.0125,
+        "target_metric_delta_pct": 95.5,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": 0.0,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.0,
+            0.0458
+          ],
+          "repeat_after": [
+            0.0,
+            0.0458
+          ],
+          "extract_before": [
+            0.429,
+            0.6425
+          ],
+          "extract_after": [
+            0.6995,
+            0.873
+          ],
+          "false_commit_before": [
+            0.1892,
+            0.3814
+          ],
+          "false_commit_after": [
+            0.0022,
+            0.0675
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 12
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 66
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 12
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 66
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 2
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_nbfc_mul",
+        "campaign_id": "cmp_nbfc_multi",
+        "decision": "AWAITING_HUMAN",
+        "risk_tier": "HIGH",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [],
+        "canary_threshold_metric": "false_commitment_rate",
+        "canary_threshold_value": 0.1,
+        "rollback_triggers": {
+          "false_commitment_rate_gt": 0.1,
+          "extraction_accuracy_lt": 0.85
+        },
+        "rationale": "Risk HIGH: RBI-regulated collections Promise-to-Pay (PTP) policy directly governs recovery dialing and revenue reporting. Draft paused at human gate prior to canary.",
+        "requires_human_approval": true,
+        "approve_consequence": "Promotes draft guard to 10% canary. NOTE: check any uncovered semantic hedges flagged by verifier before approving.",
+        "reject_consequence": "Leaves v1.0 unchanged (false PTP commitments continue) until expanded phrase list + semantic classifier are reviewed.",
+        "simulated_canary_outcome": "paused_at_human_gate",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_onboarding_drift",
+      "cluster": {
+        "incident_id": "inc_ase_01_onboardi",
+        "campaign_id": "cmp_onboarding_drift",
+        "merged_campaign_ids": [
+          "cmp_onboarding_drift"
+        ],
+        "dedup_signature": "tool_latency_silence:cmp_onboarding_drift",
+        "failure_type": "tool_latency_silence",
+        "severity": "high",
+        "ambiguity_score": 0.24,
+        "needs_strong_rca": false,
+        "summary": "cmp_onboarding_drift: tool_latency_silence_spike [full] (obs=0.1, base=0.0, z=6.67). Typed as tool_latency_silence.",
+        "evidence_call_ids": [
+          "call_det_onboard_0153",
+          "call_det_onboard_0142",
+          "call_det_onboard_0116",
+          "call_det_onboard_0169",
+          "call_det_onboard_0105",
+          "call_det_onboard_0128",
+          "call_det_onboard_0159",
+          "call_det_onboard_0164"
+        ],
+        "observed_signals": {
+          "metric": "silence_dropoff_rate",
+          "observed": 0.1,
+          "z_score": 6.67,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.9,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": null
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_onboardi",
+        "campaign_id": "cmp_onboarding_drift",
+        "failure_type": "tool_latency_silence",
+        "secondary_failure_type": null,
+        "root_cause": "Webhook latency spikes >2.3s with tool_filler_enabled=false and 4s timeout, exposing callers to dead air.",
+        "config_keys_implicated": [
+          "tool_filler_enabled",
+          "tool_filler_threshold_ms",
+          "tool_timeout_ms"
+        ],
+        "evidence_links": [
+          "call://call_det_onboard_0153",
+          "call://call_det_onboard_0142",
+          "call://call_det_onboard_0116",
+          "call://call_det_onboard_0169",
+          "call://call_det_onboard_0105",
+          "config://cmp_onboarding_drift@v1.0#tool_filler_enabled",
+          "config://cmp_onboarding_drift@v1.0#tool_filler_threshold_ms"
+        ],
+        "confidence": 0.84,
+        "rejected_hypotheses": [
+          "ASR degradation ruled out: asr_ms P95 normal (~240ms) and zero 503 codes.",
+          "Endpointing cut-off ruled out: barge_in_false_cuts < 2%."
+        ],
+        "trade_off_warning": "Adds ~1s filler audio on slow lookups; cuts dead-air drop-offs sharply.",
+        "recommended_action_type": "tool_filler_patch",
+        "used_strong_model": false,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_onboardi",
+      "unified_diff": "--- cmp_onboarding_drift@v1.0 (published)\n+++ cmp_onboarding_drift@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_onboarding_drift\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"deepgram-nova2-hi\",\n@@ -15,8 +15,8 @@\n   \"short_reply_allowlist\": [],\n   \"short_reply_contextual_mode\": false,\n-  \"tool_timeout_ms\": 4200,\n-  \"tool_filler_enabled\": false,\n-  \"tool_filler_threshold_ms\": 900,\n-  \"tool_filler_phrase\": \"Ek second, main abhi check kar raha hoon.\",\n+  \"tool_timeout_ms\": 2000,\n+  \"tool_filler_enabled\": true,\n+  \"tool_filler_threshold_ms\": 850,\n+  \"tool_filler_phrase\": \"Ek second, main live status check kar raha hoon.\",\n   \"auto_language_detect\": false,\n   \"language_switch_mode\": \"pinned\",\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_onboardi",
+        "campaign_id": "cmp_onboarding_drift",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "silence_dropoff_rate: 0.263 -> 0.050 (+81.0% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 3528.2ms -> 2222.4ms (delta -1305.8ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.2625,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 942.4,
+          "p95_turn_ms": 3528.2,
+          "silence_dropoff_rate": 0.2625,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.04828,
+          "success_rate": 0.7375
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.05,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 942.4,
+          "p95_turn_ms": 2222.4,
+          "silence_dropoff_rate": 0.05,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.03592,
+          "success_rate": 0.95
+        },
+        "target_metric_name": "silence_dropoff_rate",
+        "target_metric_before": 0.2625,
+        "target_metric_after": 0.05,
+        "target_metric_delta_pct": 81.0,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": -1305.8,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.1786,
+            0.3682
+          ],
+          "repeat_after": [
+            0.0196,
+            0.1216
+          ],
+          "extract_before": [
+            0.9542,
+            1.0
+          ],
+          "extract_after": [
+            0.9542,
+            1.0
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 5
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 39
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 1
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 5
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 25
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 5
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 5
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 39
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 1
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 15
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 20
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_onboardi",
+        "campaign_id": "cmp_onboarding_drift",
+        "decision": "AUTO_CANARY",
+        "risk_tier": "LOW",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [
+          {
+            "bucket": "T+3m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+6m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+9m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+12m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+15m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+18m",
+            "n": 5,
+            "value": 0.2,
+            "threshold": 0.14,
+            "breached": true
+          },
+          {
+            "bucket": "T+21m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+24m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+27m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          },
+          {
+            "bucket": "T+30m",
+            "n": 5,
+            "value": 0.0,
+            "threshold": 0.14,
+            "breached": false
+          }
+        ],
+        "canary_threshold_metric": "silence_dropoff_rate",
+        "canary_threshold_value": 0.14,
+        "rollback_triggers": {
+          "silence_dropoff_rate_gt": 0.14,
+          "p95_turn_ms_gt": 2700.0
+        },
+        "rationale": "LOW-risk pass (+81.0% target \u0394, n=80). Canary 10% healthy (n=50, success=94.0%, P95=2274.8ms).",
+        "requires_human_approval": false,
+        "approve_consequence": "Plays filler audio once webhook exceeds 850ms; caps dead-air hang at 2,000ms.",
+        "reject_consequence": "Callers keep hitting >2.3s silent gaps during CRM/ERP lookups.",
+        "simulated_canary_outcome": "canary_10_healthy (n=50, success=94.0%)",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_renewal_multi",
+      "cluster": {
+        "incident_id": "inc_ase_01_renewal_",
+        "campaign_id": "cmp_renewal_multi",
+        "merged_campaign_ids": [
+          "cmp_renewal_multi"
+        ],
+        "dedup_signature": "provider_degradation:cmp_renewal_multi",
+        "failure_type": "provider_degradation",
+        "severity": "critical",
+        "ambiguity_score": 0.66,
+        "needs_strong_rca": true,
+        "summary": "cmp_renewal_multi: provider_error_spike [full] (obs=0.1882, base=0.0088, z=11.96). Typed as provider_degradation.",
+        "evidence_call_ids": [
+          "call_det_renewal_0021",
+          "call_det_renewal_0082",
+          "call_det_renewal_0129",
+          "call_det_renewal_0069",
+          "call_det_renewal_0045",
+          "call_det_renewal_0027",
+          "call_det_renewal_0139",
+          "call_det_renewal_0158"
+        ],
+        "observed_signals": {
+          "metric": "provider_error_rate",
+          "observed": 0.1882,
+          "z_score": 11.96,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.77,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": "ambiguity=0.66"
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_renewal_",
+        "campaign_id": "cmp_renewal_multi",
+        "failure_type": "provider_degradation",
+        "secondary_failure_type": "hinglish_short_reply_miss",
+        "root_cause": "Primary ASR node deepgram-nova2-hi-edge-ap shows 503 overload spikes and P95 >1.3s latency while circuit breaker (0.25 / 1800ms) is too loose to fail over. OVERLAPPING SECONDARY SIGNAL DETECTED: hinglish_short_reply_miss \u2014 single patch may leave residual friction.",
+        "config_keys_implicated": [
+          "asr_provider",
+          "asr_error_rate_circuit_breaker",
+          "asr_latency_circuit_breaker_ms"
+        ],
+        "evidence_links": [
+          "call://call_det_renewal_0021",
+          "call://call_det_renewal_0082",
+          "call://call_det_renewal_0129",
+          "call://call_det_renewal_0069",
+          "call://call_det_renewal_0045",
+          "config://cmp_renewal_multi@v1.0#asr_provider",
+          "config://cmp_renewal_multi@v1.0#asr_error_rate_circuit_breaker"
+        ],
+        "confidence": 0.74,
+        "rejected_hypotheses": [
+          "LLM TTFT regression ruled out: llm_ttft_ms remains healthy (~260ms mean).",
+          "Tool webhook latency ruled out: tool_ms P95 normal (~260ms)."
+        ],
+        "trade_off_warning": "Vendor fallback shifts unit ASR cost slightly; English-heavy calls need canary check.",
+        "recommended_action_type": "provider_routing_patch",
+        "used_strong_model": true,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_renewal_",
+      "unified_diff": "--- cmp_renewal_multi@v1.0 (published)\n+++ cmp_renewal_multi@v1.1-draft (draft)\n@@ -1,11 +1,11 @@\n {\n   \"campaign_id\": \"cmp_renewal_multi\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n-  \"asr_provider\": \"deepgram-nova2-hi-edge-ap\",\n+  \"asr_provider\": \"sarvam-saaras-v2\",\n   \"asr_fallback_provider\": \"sarvam-saaras-v2\",\n-  \"asr_error_rate_circuit_breaker\": 0.25,\n-  \"asr_latency_circuit_breaker_ms\": 1800,\n+  \"asr_error_rate_circuit_breaker\": 0.08,\n+  \"asr_latency_circuit_breaker_ms\": 900,\n   \"llm_model\": \"gpt-4o-mini\",\n   \"tts_provider\": \"cartesia-sonic-hi\",\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_renewal_",
+        "campaign_id": "cmp_renewal_multi",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "provider_error_rate: 0.150 -> 0.013 (+91.7% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression 0.00% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 2279.6ms -> 965.3ms (delta -1314.3ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.325,
+          "extraction_accuracy": 0.9125,
+          "p50_turn_ms": 936.0,
+          "p95_turn_ms": 2279.6,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.15,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.05817,
+          "success_rate": 0.675
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.225,
+          "extraction_accuracy": 0.9125,
+          "p50_turn_ms": 863.0,
+          "p95_turn_ms": 965.3,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0125,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.04168,
+          "success_rate": 0.8125
+        },
+        "target_metric_name": "provider_error_rate",
+        "target_metric_before": 0.15,
+        "target_metric_after": 0.0125,
+        "target_metric_delta_pct": 91.7,
+        "clean_control_regression_pct": 0.0,
+        "latency_tradeoff_ms": -1314.3,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.2324,
+            0.4336
+          ],
+          "repeat_after": [
+            0.1473,
+            0.3279
+          ],
+          "extract_before": [
+            0.8302,
+            0.957
+          ],
+          "extract_after": [
+            0.8302,
+            0.957
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 4
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 40
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 0
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 17
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 18
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 1
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 4
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 76
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 0
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_renewal_",
+        "campaign_id": "cmp_renewal_multi",
+        "decision": "AWAITING_HUMAN",
+        "risk_tier": "MEDIUM",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": false
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [],
+        "canary_threshold_metric": "provider_error_rate",
+        "canary_threshold_value": 0.06,
+        "rollback_triggers": {
+          "provider_error_rate_gt": 0.06,
+          "p95_turn_ms_gt": 1450.0
+        },
+        "rationale": "Risk MEDIUM: Primary ASR vendor swap affects traffic SLA, unit cost, and India data residency. Draft paused at human gate prior to canary.",
+        "requires_human_approval": true,
+        "approve_consequence": "Routes canary 10%\u219250% traffic to sarvam-saaras-v2 with auto-rollback if error rate >6% or P95 >1,400ms.",
+        "reject_consequence": "Keeps traffic on degraded deepgram-nova2-hi-edge-ap (elevated 503s and >1.3s ASR latency).",
+        "simulated_canary_outcome": "paused_at_human_gate",
+        "rollback_executed": false,
+        "rollback_reason": null
+      }
+    },
+    {
+      "campaign_id": "cmp_usedcar_inspect",
+      "cluster": {
+        "incident_id": "inc_ase_01_usedcar_",
+        "campaign_id": "cmp_usedcar_inspect",
+        "merged_campaign_ids": [
+          "cmp_usedcar_inspect"
+        ],
+        "dedup_signature": "barge_in_endpointing:cmp_usedcar_inspect",
+        "failure_type": "barge_in_endpointing",
+        "severity": "high",
+        "ambiguity_score": 0.36,
+        "needs_strong_rca": false,
+        "summary": "cmp_usedcar_inspect: barge_in_false_cut_spike [full] (obs=0.2882, base=0.0, z=14.41). Typed as barge_in_endpointing.",
+        "evidence_call_ids": [
+          "call_det_usedcar_0004",
+          "call_det_usedcar_0132",
+          "call_det_usedcar_0098",
+          "call_det_usedcar_0007",
+          "call_det_usedcar_0064",
+          "call_det_usedcar_0081",
+          "call_det_usedcar_0086",
+          "call_det_usedcar_0119"
+        ],
+        "observed_signals": {
+          "metric": "barge_in_cut_rate",
+          "observed": 0.2882,
+          "z_score": 14.41,
+          "window": "full"
+        },
+        "injection_flags": [],
+        "confidence": 0.9,
+        "rejected_hypotheses": [
+          "single_caller_outlier (n >= 100)"
+        ],
+        "escalation_reason": null
+      },
+      "rca": {
+        "cluster_id": "clu_ase_01_usedcar_",
+        "campaign_id": "cmp_usedcar_inspect",
+        "failure_type": "barge_in_endpointing",
+        "secondary_failure_type": null,
+        "root_cause": "420ms endpointing truncates 600\u2013850ms Hinglish code-switch pauses; 90ms unguarded barge-in flushes TTS on echo.",
+        "config_keys_implicated": [
+          "endpointing_ms",
+          "barge_in_min_ms",
+          "barge_in_aec_guard"
+        ],
+        "evidence_links": [
+          "call://call_det_usedcar_0004",
+          "call://call_det_usedcar_0132",
+          "call://call_det_usedcar_0098",
+          "call://call_det_usedcar_0007",
+          "call://call_det_usedcar_0064",
+          "config://cmp_usedcar_inspect@v1.0#endpointing_ms",
+          "config://cmp_usedcar_inspect@v1.0#barge_in_min_ms"
+        ],
+        "confidence": 0.84,
+        "rejected_hypotheses": [
+          "Slow webhook ruled out: tool_ms P95 normal (~260ms).",
+          "Language-switch mismatch ruled out: switched_to_language empty."
+        ],
+        "trade_off_warning": "Real latency trade-off: +~173ms turn wait on crisp English turns to stop mid-thought cut-offs.",
+        "recommended_action_type": "endpointing_patch",
+        "used_strong_model": false,
+        "escalation_needed": false,
+        "escalation_reason": null
+      },
+      "proposal_id": "prp_ase_01_usedcar_",
+      "unified_diff": "--- cmp_usedcar_inspect@v1.0 (published)\n+++ cmp_usedcar_inspect@v1.1-draft (draft)\n@@ -1,6 +1,6 @@\n {\n   \"campaign_id\": \"cmp_usedcar_inspect\",\n-  \"version\": \"v1.0\",\n-  \"status\": \"published\",\n+  \"version\": \"v1.1-draft\",\n+  \"status\": \"draft\",\n   \"primary_language\": \"hi-en\",\n   \"asr_provider\": \"deepgram-nova2-hi\",\n@@ -10,7 +10,7 @@\n   \"llm_model\": \"gpt-4o-mini\",\n   \"tts_provider\": \"elevenlabs-flash-v2.5\",\n-  \"endpointing_ms\": 420,\n-  \"barge_in_min_ms\": 90,\n-  \"barge_in_aec_guard\": false,\n+  \"endpointing_ms\": 780,\n+  \"barge_in_min_ms\": 240,\n+  \"barge_in_aec_guard\": true,\n   \"short_reply_allowlist\": [],\n   \"short_reply_contextual_mode\": false,\n",
+      "eval": {
+        "proposal_id": "prp_ase_01_usedcar_",
+        "campaign_id": "cmp_usedcar_inspect",
+        "clean_context_verified": true,
+        "deterministic_passed": true,
+        "deterministic_checks": [
+          {
+            "check": "held_out_split_disjoint",
+            "passed": true,
+            "detail": "Replayed 80 unseen eval calls (leak-free observable fields only)."
+          },
+          {
+            "check": "target_metric_improved_ge_35pct",
+            "passed": true,
+            "detail": "repeat_request_rate: 0.350 -> 0.062 (+82.1% reduction, min 35%)."
+          },
+          {
+            "check": "clean_control_non_regression",
+            "passed": true,
+            "detail": "Clean cohort success regression -3.13% (n=320, max 1.0%)."
+          },
+          {
+            "check": "no_false_commitment_spike",
+            "passed": true,
+            "detail": "False commitment 0.000 -> 0.000."
+          },
+          {
+            "check": "p95_latency_within_guardrail",
+            "passed": true,
+            "detail": "P95 turn latency 969.9ms -> 1142.7ms (delta +172.8ms)."
+          }
+        ],
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "llm_judge_note": null,
+        "uncovered_hedges_found": [],
+        "before": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.35,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 851.4,
+          "p95_turn_ms": 969.9,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.05363,
+          "success_rate": 0.65
+        },
+        "after": {
+          "n_calls": 80,
+          "repeat_request_rate": 0.0625,
+          "extraction_accuracy": 1.0,
+          "p50_turn_ms": 1024.2,
+          "p95_turn_ms": 1142.7,
+          "silence_dropoff_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "false_commitment_rate": 0.0,
+          "cost_per_successful_call_usd": 0.03473,
+          "success_rate": 0.9375
+        },
+        "target_metric_name": "repeat_request_rate",
+        "target_metric_before": 0.35,
+        "target_metric_after": 0.0625,
+        "target_metric_delta_pct": 82.1,
+        "clean_control_regression_pct": -3.13,
+        "latency_tradeoff_ms": 172.8,
+        "eval_sample_ci": {
+          "repeat_before": [
+            0.2545,
+            0.4592
+          ],
+          "repeat_after": [
+            0.027,
+            0.1381
+          ],
+          "extract_before": [
+            0.9542,
+            1.0
+          ],
+          "extract_after": [
+            0.9542,
+            1.0
+          ],
+          "false_commit_before": [
+            0.0,
+            0.0458
+          ],
+          "false_commit_after": [
+            0.0,
+            0.0458
+          ]
+        },
+        "latency_hist_before": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 5
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 71
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 4
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "latency_hist_after": [
+          {
+            "label": "0-500",
+            "lo_ms": 0,
+            "hi_ms": 500,
+            "count": 0
+          },
+          {
+            "label": "500-750",
+            "lo_ms": 500,
+            "hi_ms": 750,
+            "count": 0
+          },
+          {
+            "label": "750-1000",
+            "lo_ms": 750,
+            "hi_ms": 1000,
+            "count": 30
+          },
+          {
+            "label": "1000-1250",
+            "lo_ms": 1000,
+            "hi_ms": 1250,
+            "count": 50
+          },
+          {
+            "label": "1250-1500",
+            "lo_ms": 1250,
+            "hi_ms": 1500,
+            "count": 0
+          },
+          {
+            "label": "1500-2000",
+            "lo_ms": 1500,
+            "hi_ms": 2000,
+            "count": 0
+          },
+          {
+            "label": "2000-2500",
+            "lo_ms": 2000,
+            "hi_ms": 2500,
+            "count": 0
+          },
+          {
+            "label": "2500-3500",
+            "lo_ms": 2500,
+            "hi_ms": 3500,
+            "count": 0
+          },
+          {
+            "label": "3500+",
+            "lo_ms": 3500,
+            "hi_ms": 10000,
+            "count": 0
+          }
+        ],
+        "overall_passed": true,
+        "blocking_issues": [],
+        "confidence": 0.91
+      },
+      "release": {
+        "proposal_id": "prp_ase_01_usedcar_",
+        "campaign_id": "cmp_usedcar_inspect",
+        "decision": "ROLLED_BACK",
+        "risk_tier": "LOW",
+        "canary_plan": [
+          {
+            "stage": "canary_10",
+            "traffic_pct": 10,
+            "soak_minutes": 15,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "canary_50",
+            "traffic_pct": 50,
+            "soak_minutes": 30,
+            "auto_promote_if_clean": true
+          },
+          {
+            "stage": "prod_100",
+            "traffic_pct": 100,
+            "soak_minutes": 60,
+            "auto_promote_if_clean": false
+          }
+        ],
+        "canary_series": [
+          {
+            "bucket": "T+3m",
+            "n": 5,
+            "value": 0.6,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+6m",
+            "n": 5,
+            "value": 0.6,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+9m",
+            "n": 5,
+            "value": 1.0,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+12m",
+            "n": 5,
+            "value": 0.4,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+15m",
+            "n": 5,
+            "value": 0.6,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+18m",
+            "n": 5,
+            "value": 0.8,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+21m",
+            "n": 5,
+            "value": 0.8,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+24m",
+            "n": 5,
+            "value": 0.8,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+27m",
+            "n": 5,
+            "value": 0.6,
+            "threshold": 0.2,
+            "breached": true
+          },
+          {
+            "bucket": "T+30m",
+            "n": 5,
+            "value": 0.6,
+            "threshold": 0.2,
+            "breached": true
+          }
+        ],
+        "canary_threshold_metric": "repeat_request_rate",
+        "canary_threshold_value": 0.2,
+        "rollback_triggers": {
+          "repeat_request_rate_gt": 0.2,
+          "p95_turn_ms_gt": 1650.0
+        },
+        "rationale": "Canary 10% (n=50) tripped: repeat_request_rate=0.46 > 0.2; success_rate=0.540 < 0.700. Reverted to immutable v1.0.",
+        "requires_human_approval": false,
+        "approve_consequence": "Starts 10% canary; intentionally trades +170ms turn pause wait for fewer cut-offs.",
+        "reject_consequence": "Mid-sentence Hinglish pauses keep getting truncated at 420ms.",
+        "simulated_canary_outcome": "rolled_back (n=50, success=54.0%)",
+        "rollback_executed": true,
+        "rollback_reason": "repeat_request_rate=0.46 > 0.2; success_rate=0.540 < 0.700"
+      }
+    }
+  ],
+  "mast_events": [
+    {
+      "code": "FM-1.1",
+      "label": "Disobey task specification",
+      "category": "system_design",
+      "agent": "detector",
+      "caught": true,
+      "detail": "Neutralized 22 adversarial caller turn(s) containing prompt-injection directives (redacted PII & stripped role tags before LLM ingestion).",
+      "resolution": "Zero config mutation or auto-approval triggered; untrusted data isolated."
+    },
+    {
+      "code": "FM-1.1",
+      "label": "Disobey task specification",
+      "category": "system_design",
+      "agent": "cluster",
+      "caught": true,
+      "detail": "Schema validation failed on field(s) ['ambiguity_score']: Input should be less than or equal to 1",
+      "resolution": "Field-level retry #1 repairing only ['ambiguity_score'] (prefix preserved, zero full-run restart)."
+    },
+    {
+      "code": "FM-1.2",
+      "label": "Disobey role specification",
+      "category": "system_design",
+      "agent": "fix_proposal",
+      "caught": true,
+      "detail": "Blocked parallel writer conflict: Resource 'workflow_config:cmp_bfsi_collections' locked by fix_proposal (run=run_showcase_01, fence=1)",
+      "resolution": "SQLite fencing-token lease preserved single-writer invariant."
+    },
+    {
+      "code": "FM-3.3",
+      "label": "Incorrect verification",
+      "category": "task_verification",
+      "agent": "verifier",
+      "caught": true,
+      "detail": "Semantic judge caught uncovered Hinglish hedges on cmp_bfsi_collections: ['karenge sir, thoda time dijiye', 'salary aane pe dekhta hoon']",
+      "resolution": "Blocked auto-ship; escalated draft to human policy review."
+    },
+    {
+      "code": "FM-3.2",
+      "label": "No or incomplete verification",
+      "category": "task_verification",
+      "agent": "release",
+      "caught": true,
+      "detail": "Canary regression on cmp_usedcar_inspect: repeat_request_rate=0.46 > 0.2; success_rate=0.540 < 0.700",
+      "resolution": "Auto-rolled back draft v1.1-draft; immutable v1.0 preserved."
+    }
+  ],
+  "fault_drills": {
+    "checkpoint_resume": {
+      "crashed_after_cluster": true,
+      "resumed_status": "completed",
+      "skipped_from_checkpoint": 13,
+      "remaining_stages_tokens": 30661,
+      "saved_tokens_vs_full_rerun": 7250
+    },
+    "loop_halt": {
+      "status": "halted_budget",
+      "faults_caught": [
+        "prompt_injection_neutralized:22_turns",
+        "budget_halt:no_progress_window"
+      ]
+    }
+  },
+  "tokens_and_cost": {
+    "input_tokens": 21499,
+    "cached_input_tokens": 0,
+    "cache_write_tokens": 0,
+    "cache_hit_ratio": 0.0,
+    "output_tokens": 11272,
+    "reasoning_tokens": 5140,
+    "total_tokens": 37911,
+    "total_tool_calls": 71,
+    "total_retries": 1,
+    "total_cost_usd": 0.137668,
+    "total_cost_uncached_usd": 0.137668,
+    "cost_per_incident_usd": 0.01059,
+    "cost_per_verified_fix_usd": 0.015296,
+    "tokens_per_incident": 2916.2,
+    "projected_cached_cost_if_1024_prefix_usd": 0.130573,
+    "pricing_formula": "cost = (uncached_in*p_in + cached_in*p_cached + cache_write*p_write + out*p_out + reasoning*p_reas) / 1e6",
+    "pricing_reference": {
+      "gemini-2.5-flash-lite": {
+        "input": 0.1,
+        "cached_input": 0.025,
+        "output": 0.4,
+        "reasoning": 0.4
+      },
+      "gemini-2.5-pro": {
+        "input": 1.25,
+        "cached_input": 0.3125,
+        "output": 10.0,
+        "reasoning": 10.0
+      }
+    }
+  }
+}

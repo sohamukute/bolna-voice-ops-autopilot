@@ -1,0 +1,258 @@
+{
+  "run_id": "run_live_gemini_01",
+  "provider_mode": "gemini_live",
+  "token_measurement": "MEASURED (from Google usageMetadata)",
+  "cost_label": "ESTIMATED (reference pricing * measured tokens)",
+  "models": {
+    "small": "gemini-3.5-flash-lite",
+    "strong": "gemini-3-flash-preview"
+  },
+  "wall_clock_s": 134.44,
+  "llm_calls": 10,
+  "total_retries": 0,
+  "input_tokens": 10964,
+  "cached_input_tokens": 0,
+  "output_tokens": 3453,
+  "reasoning_tokens": 7400,
+  "total_tokens": 21817,
+  "estimated_cost_usd": 0.03089,
+  "campaigns": [
+    {
+      "campaign_id": "cmp_bfsi_collections",
+      "cluster": {
+        "failure_type": "vague_promise_commitment",
+        "ambiguity_score": 0.2,
+        "needs_strong_rca": false,
+        "summary": "Spike in vague promise commitments and wrong extractions observed in BFSI collections campaign using sarvam-saaras-v2 ASR provider."
+      },
+      "rca": {
+        "confidence": 0.95,
+        "root_cause": "The campaign configuration has vague_promise_guard_enabled set to false and an empty vague_promise_phrases list, allowing tentative hedges like 'dekhte hain' or 'try karunga' to be mistakenly captured as hard payment commitments. Additionally, indian_numeral_normalizer and relative_date_parser_mode are set to naive/false, causing incorrect date and amount extractions for overdue EMIs.",
+        "rejected_hypotheses": [
+          "provider_degradation",
+          "adversarial_injection"
+        ],
+        "escalation_needed": false,
+        "recommended_action_type": "policy_guard_patch"
+      },
+      "fix": {
+        "title": "Enable Vague Promise Guard and Indian Numeral/Date Normalization",
+        "fencing_token": 1,
+        "risk_tier": "MEDIUM",
+        "requires_human_approval": true
+      },
+      "eval": {
+        "overall_passed": false,
+        "target_metric_delta_pct": 66.7,
+        "llm_judge_invoked": true,
+        "llm_judge_passed": false,
+        "uncovered_hedges_found": [
+          "karenge sir, thoda time dijiye",
+          "salary aane pe dekhta hoon"
+        ]
+      },
+      "release": {
+        "decision": "AWAITING_HUMAN",
+        "rollback_executed": false,
+        "rationale": "Clean-context verifier flagged blockers: llm_semantic_judge_uncovered_hedges. Semantic judge note: Draft config leaves subtle hedges like 'salary aane pe dekhta hoon' and 'karenge sir, thoda time dijiye' uncovered, leading to a false commitment rate of 0.125."
+      }
+    },
+    {
+      "campaign_id": "cmp_dealer_ambiguous",
+      "cluster": {
+        "failure_type": "wrong_extraction",
+        "ambiguity_score": 0.45,
+        "needs_strong_rca": false,
+        "summary": "Extraction mismatch spike observed for campaign cmp_dealer_ambiguous under provider sarvam-saaras-v2 with Z-score 5.35."
+      },
+      "rca": {
+        "confidence": 0.9,
+        "root_cause": "Extraction mismatch spike caused by unnormalized Indian numerals and naive relative date parsing mode under sarvam-saaras-v2 without proper parser configurations enabled.",
+        "rejected_hypotheses": [
+          "provider_outage_deepgram",
+          "adversarial_prompt_injection"
+        ],
+        "escalation_needed": false,
+        "recommended_action_type": "extraction_parser_patch"
+      },
+      "fix": {
+        "title": "Enable Indian Numeral Normalization and Advanced Relative Date Parsing",
+        "fencing_token": 1,
+        "risk_tier": "LOW",
+        "requires_human_approval": true
+      },
+      "eval": {
+        "overall_passed": true,
+        "target_metric_delta_pct": 88.2,
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "uncovered_hedges_found": []
+      },
+      "release": {
+        "decision": "AWAITING_HUMAN",
+        "rollback_executed": false,
+        "rationale": "Risk LOW: Manual verification of extraction accuracy for Hinglish numeral inputs is required to ensure no regression in standard date parsing. Draft paused at human gate prior to canary."
+      }
+    },
+    {
+      "campaign_id": "cmp_usedcar_inspect",
+      "cluster": {
+        "failure_type": "barge_in_endpointing",
+        "ambiguity_score": 0.15,
+        "needs_strong_rca": false,
+        "summary": "Barge-in false cut spike observed with high z-score indicating premature endpointing or false triggers during user speech."
+      },
+      "rca": {
+        "confidence": 0.95,
+        "root_cause": "Premature endpointing and false barge-in cuts triggered by an aggressive endpointing_ms setting (420ms) combined with disabled barge_in_aec_guard (false) and low barge_in_min_ms (90ms) during user speech in Hindi-English mixed turns.",
+        "rejected_hypotheses": [
+          "provider_degradation",
+          "adversarial_injection"
+        ],
+        "escalation_needed": false,
+        "recommended_action_type": "endpointing_patch"
+      },
+      "fix": {
+        "title": "Optimize endpointing and barge-in for Hinglish mixed-turn stability",
+        "fencing_token": 1,
+        "risk_tier": "LOW",
+        "requires_human_approval": false
+      },
+      "eval": {
+        "overall_passed": true,
+        "target_metric_delta_pct": 82.1,
+        "llm_judge_invoked": false,
+        "llm_judge_passed": null,
+        "uncovered_hedges_found": []
+      },
+      "release": {
+        "decision": "ROLLED_BACK",
+        "rollback_executed": true,
+        "rationale": "Canary 10% (n=50) tripped: success_rate=0.540 < 0.700. Reverted to immutable v1.0."
+      }
+    }
+  ],
+  "ledger": [
+    {
+      "step": "cluster:cmp_bfsi_collections",
+      "agent": "cluster",
+      "model": "gemini-3.5-flash-lite",
+      "in": 946,
+      "cached": 0,
+      "out": 238,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 9423.8,
+      "cost_usd": 0.00019
+    },
+    {
+      "step": "cluster:cmp_dealer_ambiguous",
+      "agent": "cluster",
+      "model": "gemini-3.5-flash-lite",
+      "in": 943,
+      "cached": 0,
+      "out": 208,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 1333.5,
+      "cost_usd": 0.000178
+    },
+    {
+      "step": "cluster:cmp_usedcar_inspect",
+      "agent": "cluster",
+      "model": "gemini-3.5-flash-lite",
+      "in": 944,
+      "cached": 0,
+      "out": 208,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 985.3,
+      "cost_usd": 0.000178
+    },
+    {
+      "step": "rca:cmp_bfsi_collections",
+      "agent": "rca",
+      "model": "gemini-3.5-flash-lite",
+      "in": 1426,
+      "cached": 0,
+      "out": 383,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 5715.6,
+      "cost_usd": 0.000296
+    },
+    {
+      "step": "fix:cmp_bfsi_collections",
+      "agent": "fix_proposal",
+      "model": "gemini-3-flash-preview",
+      "in": 1095,
+      "cached": 0,
+      "out": 745,
+      "reas": 1563,
+      "retries": 0,
+      "lat_ms": 10916.0,
+      "cost_usd": 0.007471
+    },
+    {
+      "step": "verify_judge:cmp_bfsi_collections",
+      "agent": "verifier",
+      "model": "gemini-3.5-flash-lite",
+      "in": 702,
+      "cached": 0,
+      "out": 53,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 1286.5,
+      "cost_usd": 9.1e-05
+    },
+    {
+      "step": "rca:cmp_dealer_ambiguous",
+      "agent": "rca",
+      "model": "gemini-3.5-flash-lite",
+      "in": 1431,
+      "cached": 0,
+      "out": 206,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 1756.5,
+      "cost_usd": 0.000226
+    },
+    {
+      "step": "fix:cmp_dealer_ambiguous",
+      "agent": "fix_proposal",
+      "model": "gemini-3-flash-preview",
+      "in": 1003,
+      "cached": 0,
+      "out": 560,
+      "reas": 1869,
+      "retries": 0,
+      "lat_ms": 71676.3,
+      "cost_usd": 0.007789
+    },
+    {
+      "step": "rca:cmp_usedcar_inspect",
+      "agent": "rca",
+      "model": "gemini-3.5-flash-lite",
+      "in": 1425,
+      "cached": 0,
+      "out": 252,
+      "reas": 0,
+      "retries": 0,
+      "lat_ms": 12058.4,
+      "cost_usd": 0.000243
+    },
+    {
+      "step": "fix:cmp_usedcar_inspect",
+      "agent": "fix_proposal",
+      "model": "gemini-3-flash-preview",
+      "in": 1049,
+      "cached": 0,
+      "out": 600,
+      "reas": 3968,
+      "retries": 0,
+      "lat_ms": 17290.1,
+      "cost_usd": 0.014228
+    }
+  ],
+  "mast_events": []
+}

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bolna Voice-Ops Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidenav" aria-label="Primary navigation">
+      <div class="nav-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="nav-title">Voice-Ops Console</div>
+          <div class="nav-meta">Bolna Autopilot v2</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" role="tablist">
+        <button class="nav-item active" data-view="overview" role="tab">Overview</button>
+        <button class="nav-item" data-view="incidents" role="tab">Incidents <span class="nav-count" id="nav-inc-count">0</span></button>
+        <button class="nav-item" data-view="ablations" role="tab">Evaluations &amp; Ablations</button>
+        <button class="nav-item" data-view="cost" role="tab">Cost &amp; Tokens</button>
+        <button class="nav-item" data-view="safety" role="tab">Safety &amp; Controls</button>
+        <button class="nav-item" data-view="artifacts" role="tab">Artifacts</button>
+      </nav>
+
+      <div class="nav-foot">
+        <div class="kv"><span>Run</span><code id="foot-run">—</code></div>
+        <div class="kv"><span>Seed</span><code>42</code></div>
+        <div class="kv"><span>Cache min</span><code>1,024 tok</code></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="view-heading" id="view-heading">Overview</span>
+          <span class="sep">/</span>
+          <span class="pos-note">Downstream of RootCauseClaude: verified config diffs, held-out eval &amp; canary rollback</span>
+        </div>
+        <div class="topbar-right">
+          <span class="tag tag-muted">SYNTHETIC DATA</span>
+          <span class="tag tag-muted" id="provider-tag">MOCK · ESTIMATED</span>
+          <button class="btn" id="btn-crash-drill">Crash/Resume Drill</button>
+          <button class="btn btn-primary" id="btn-run-demo">Run Batch</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div id="notice" class="notice hidden" role="status"></div>
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="view active">
+          <div class="metric-strip" id="ov-metrics"></div>
+
+          <div class="grid-2 mt">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Detector Confusion Matrix</h2>
+                <span class="mono muted" id="ov-det-meta">SQL · 0 LLM tokens</span>
+              </div>
+              <div id="ov-confusion"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Action Queue — Needs Human Decision</h2>
+                <span class="mono muted" id="ov-queue-count">0 pending</span>
+              </div>
+              <div id="ov-human-queue"></div>
+            </div>
+          </div>
+
+          <div class="panel mt">
+            <div class="panel-head">
+              <h2>18-Campaign Scorecard (SYNTHETIC, seed=42)</h2>
+              <div class="filter-bar" id="scorecard-filters">
+                <button class="chip active" data-sf="all">All (18)</button>
+                <button class="chip" data-sf="anomaly">Anomalies</button>
+                <button class="chip" data-sf="control">Controls</button>
+                <button class="chip" data-sf="gate">Needs Human</button>
+                <button class="chip" data-sf="miss">FP / FN</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="scorecard-table">
+                <thead>
+                  <tr>
+                    <th data-sort="campaign_id">Campaign</th>
+                    <th data-sort="profile">Profile</th>
+                    <th data-sort="cls">Cls</th>
+                    <th class="num" data-sort="n_detect">n</th>
+                    <th>Window</th>
+                    <th class="num" data-sort="ttd_ms">TTD ms</th>
+                    <th>RCA</th>
+                    <th class="num" data-sort="rca_conf">Conf</th>
+                    <th>Verifier</th>
+                    <th class="num" data-sort="target_delta_pct">Target Δ</th>
+                    <th class="num" data-sort="latency_delta_ms">Lat Δ ms</th>
+                    <th>Outcome</th>
+                    <th class="num" data-sort="tokens">Tok</th>
+                    <th class="num" data-sort="cost_usd_est">Cost EST.</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: INCIDENTS -->
+        <section id="view-incidents" class="view">
+          <div class="inc-layout">
+            <aside class="inc-rail">
+              <div class="rail-head">
+                <input class="search-input" id="inc-search" type="search" placeholder="Filter campaign or rule..." />
+                <div class="filter-bar mt-xs" id="inc-filters">
+                  <button class="chip active" data-if="all">All</button>
+                  <button class="chip" data-if="gate">Human</button>
+                  <button class="chip" data-if="rollback">Rollback</button>
+                  <button class="chip" data-if="uncertain">Uncertain</button>
+                </div>
+              </div>
+              <div id="inc-list" class="inc-list"></div>
+            </aside>
+            <div id="inc-detail" class="inc-detail"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: ABLATIONS -->
+        <section id="view-ablations" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>7-Way Ablation Matrix (Raw Operational Metrics, No Composite Score)</h2>
+              <span class="mono muted" id="abl-cap">SYNTHETIC / ESTIMATED</span>
+            </div>
+            <div class="table-wrap">
+              <table id="abl-table">
+                <thead>
+                  <tr>
+                    <th>Variant</th>
+                    <th>Recall</th>
+                    <th>False Alarms</th>
+                    <th class="num">Clusters</th>
+                    <th class="num">Dedup</th>
+                    <th>Strong RCAs</th>
+                    <th class="num">Verified</th>
+                    <th class="num">Hedge Catch</th>
+                    <th class="num">Esc/Supp</th>
+                    <th class="num">Rollbacks</th>
+                    <th class="num">Tokens</th>
+                    <th class="num">Cost EST.</th>
+                    <th class="num">$/Verified</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="note-box mt-sm" id="abl-takeaway"></p>
+          </div>
+
+          <div class="grid-2 mt">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Cost Comparison by Ablation Variant (ESTIMATED USD)</h2>
+                <span class="mono muted">Lower = cheaper</span>
+              </div>
+              <div id="abl-cost-svg"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Time-Saved Sensitivity Range (ESTIMATED)</h2>
+                <span class="mono muted" id="ts-build-note">~20h build/tune</span>
+              </div>
+              <div class="table-wrap">
+                <table id="ts-table">
+                  <thead>
+                    <tr>
+                      <th>Scenario</th>
+                      <th class="num">m/Inc</th>
+                      <th class="num">Manual</th>
+                      <th class="num">Gate</th>
+                      <th class="num">FA Tax</th>
+                      <th class="num">Net Saved</th>
+                      <th class="num">Payback</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mt">
+            <div class="panel-head">
+              <h2>Known Limitations &amp; Honest Failure Cases</h2>
+              <span class="tag tag-warn">Disclosed</span>
+            </div>
+            <ul class="plain-list">
+              <li><strong>Subtle outage miss (FN):</strong> <code>cmp_recruit_subtle</code> (~4–6% ASR errors) stays under conservative thresholds to avoid noisy paging.</li>
+              <li><strong>Weird noisy control (FP):</strong> <code>cmp_ctrl_noisy_street</code> trips the SQL threshold and is escalated/suppressed as <code>ASR_LOW_SNR</code> downstream instead of patched.</li>
+              <li><strong>Semantic judge gap:</strong> Static phrase guards miss novel Hinglish hedges (<code>"salary aane pe dekhta hoon"</code>); caught by clean-context judge (<code>FM-3.3</code>).</li>
+              <li><strong>Simulator disclaimer:</strong> Replay uses leak-free observable fields only (zero <code>ground_truth_failure</code> branching), with synthetic response rates (<code>SYNTHETIC_SIM</code>).</li>
+              <li><strong>Small campaign denominator:</strong> Even at 18 campaigns (<code>n=13</code> anomalies, <code>n=5</code> controls), 95% Wilson CIs stay wide and are reported explicitly.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- VIEW: COST & TOKENS -->
+        <section id="view-cost" class="view">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Token Waterfall by Agent (Prompt-Cache Split)</h2>
+                <span class="mono muted" id="cost-cache-meta">0.0% cached</span>
+              </div>
+              <div id="token-waterfall-svg"></div>
+              <p class="note-box mt-sm">
+                <strong>Pricing formula (ESTIMATED):</strong>
+                <code id="pricing-formula">—</code>.
+                Compact prompts (~320–480 tok) stay below the 1,024-token provider KV cache minimum, so cache hit is honestly reported as <code>0.0%</code>.
+              </p>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Bolna-Scale Daily Cost Projection (ESTIMATED)</h2>
+                <span class="mono muted">SQL-first vs naive LLM/call</span>
+              </div>
+              <div class="table-wrap">
+                <table id="scale-table">
+                  <thead>
+                    <tr>
+                      <th class="num">Calls/d</th>
+                      <th class="num">Cohorts</th>
+                      <th class="num">Small/Call</th>
+                      <th class="num">Strong/Call</th>
+                      <th class="num">SQL-First</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="pricing-grid mt-sm" id="pricing-ref"></div>
+            </div>
+          </div>
+
+          <div class="panel mt">
+            <div class="panel-head">
+              <h2>Per-Step Token &amp; Cost Ledger</h2>
+              <input class="search-input search-sm" id="ledger-search" type="search" placeholder="Filter agent or step..." />
+            </div>
+            <div class="table-wrap">
+              <table id="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Step</th>
+                    <th>Agent</th>
+                    <th>Model</th>
+                    <th>Prefix</th>
+                    <th class="num">In</th>
+                    <th class="num">Cached</th>
+                    <th class="num">Out</th>
+                    <th class="num">Reas</th>
+                    <th class="num">Tools</th>
+                    <th class="num">Retry</th>
+                    <th class="num">Lat ms</th>
+                    <th class="num">Cost EST.</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SAFETY & CONTROLS -->
+        <section id="view-safety" class="view">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Verified Resilience &amp; Security Drills</h2>
+                <span class="mono muted" id="safety-sec-summary">—</span>
+              </div>
+              <div id="drills-list"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Deliberately NOT Automated</h2>
+                <span class="tag tag-warn">Policy Boundary</span>
+              </div>
+              <ul class="plain-list">
+                <li><strong>RBI-regulated collections PTP policy:</strong> Requires human review even after replay; semantic judge blocks uncovered Hinglish hedges.</li>
+                <li><strong>Primary ASR / LLM vendor failover:</strong> Affects SLA, billing tier, and India data residency; paused at human gate.</li>
+                <li><strong>Low-confidence alerts (&lt; 0.65):</strong> Emits <code>ESCALATED_UNCERTAIN</code> instead of hallucinating a diff.</li>
+                <li><strong>Overlapping multi-cause partial patches:</strong> Flagged <code>MEDIUM</code> risk for human sign-off so residual faults are visible.</li>
+                <li><strong>Cross-campaign mutations &amp; chat swarms:</strong> Single-writer fencing lock scopes every draft to 1 campaign; prod <code>v1.0</code> is immutable.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel mt">
+            <div class="panel-head">
+              <h2>MAST Taxonomy Events Caught (arXiv:2503.13657v2)</h2>
+            </div>
+            <div class="table-wrap">
+              <table id="mast-table">
+                <thead>
+                  <tr><th>Run</th><th>Code</th><th>Category</th><th>Agent</th><th>Status</th><th>Detail</th><th>Resolution</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel mt">
+            <div class="panel-head">
+              <h2>Human Intervention Audit Log</h2>
+              <span class="mono muted" id="iv-count">0 logged</span>
+            </div>
+            <div id="iv-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: ARTIFACTS -->
+        <section id="view-artifacts" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="filter-bar" id="art-tabs">
+                <button class="chip active" data-art="AUDIT.md">AUDIT.md</button>
+                <button class="chip" data-art="prabal_5line_summary.txt">5-Line Summary</button>
+                <button class="chip" data-art="metrics_report.md">Metrics Report</button>
+                <button class="chip" data-art="transcript.md">Redacted Transcript</button>
+                <button class="chip" data-art="dm_draft.md">DM Draft</button>
+              </div>
+              <button class="btn" id="btn-copy-art">Copy</button>
+            </div>
+            <pre class="art-pre" id="art-body">Select an artifact.</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
