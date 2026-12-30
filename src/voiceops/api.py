@@ -492,6 +492,7 @@ def get_artifact(name: str) -> dict[str, Any]:
     allowed = {
         "metrics_report.md",
         "transcript.md",
+        "live_gemini_run.md",
         "prabal_5line_summary.txt",
         "dm_draft.md",
         "AUDIT.md",
