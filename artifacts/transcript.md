@@ -2,7 +2,7 @@
 
 > `SYNTHETIC` | Provider: `mock` | Cost: `$0.137668` (`ESTIMATED`) | PII & prompt-injections sanitized deterministically.
 
-## Stage 1 — SQL Detector (`118.53 ms`, `0` LLM tokens)
+## Stage 1 — SQL Detector (`242.22 ms`, `0` LLM tokens)
 - `TP=12`, `FP=1`, `FN=1`, `TN=4` | Recall `12/13 (92.3%, 95% CI 66.7–98.6%)` | FA `1/5 (20.0%, 95% CI 3.6–62.5%)`
 - Adversarial turns flagged/neutralized: `22` | PII-redacted caller turns: `16`
 

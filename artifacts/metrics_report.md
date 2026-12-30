@@ -8,30 +8,30 @@
 - **Recall:** `12/13 (92.3%, 95% CI 66.7–98.6%)`
 - **False-alarm rate:** `1/5 (20.0%, 95% CI 3.6–62.5%)`
 - **Precision:** `12/13 (92.3%, 95% CI 66.7–98.6%)`
-- **Detection latency:** `118.53 ms` | **LLM tokens:** `0`
+- **Detection latency:** `242.22 ms` | **LLM tokens:** `0`
 - **PII & safety scan (deterministic):** `22` adversarial caller turns flagged/neutralized, `16` turns PII-redacted
 
 ## 2. Per-Campaign Scorecard (All 18 Campaigns — Incl. Misses, Noise, Merges & Uncertainty)
 | Campaign | Profile | Cls | n | Window | TTD ms | RCA OK? | Conf | Verifier | Target Δ | Lat Δ ms | Canary | Tok | Cost EST. |
 |---|---|---|---:|---|---:|---|---:|---|---:|---:|---|---:|---:|
 | `cmp_adv_injection` | adversarial | **TN** | 170 | — | — | — | — | — | — | — | `—` | 0 | $0.00000 |
-| `cmp_bfsi_collections` | canonical | **TP** | 170 | full | 53.7 | YES | 0.74 | BLOCKED | -66.7% | +0 | `AWAITING_HUMAN` | 4,333 | $0.01832 |
-| `cmp_cod_north` | canonical | **TP** | 170 | full | 57.4 | YES | 0.84 | PASS | -78.6% | +0 | `AUTO_CANARY` | 3,625 | $0.00992 |
-| `cmp_cod_south` | duplicate_outage | **TP** | 170 | full | 61.3 | YES | 0.87 | PASS | -95.2% | -1433 | `AWAITING_HUMAN` | 3,489 | $0.01672 |
+| `cmp_bfsi_collections` | canonical | **TP** | 170 | full | 95.0 | YES | 0.74 | BLOCKED | -66.7% | +0 | `AWAITING_HUMAN` | 4,333 | $0.01832 |
+| `cmp_cod_north` | canonical | **TP** | 170 | full | 103.1 | YES | 0.84 | PASS | -78.6% | +0 | `AUTO_CANARY` | 3,625 | $0.00992 |
+| `cmp_cod_south` | duplicate_outage | **TP** | 170 | full | 112.0 | YES | 0.87 | PASS | -95.2% | -1433 | `AWAITING_HUMAN` | 3,489 | $0.01672 |
 | `cmp_ctrl_b2b_hold` | weird_b2b | **TN** | 170 | — | — | — | — | — | — | — | `—` | 0 | $0.00000 |
-| `cmp_ctrl_noisy_street` | weird_noisy | **FP** | 170 | full | 68.5 | SUPPRESSED | 0.58 | — | — | — | `SUPPRESSED_NOISE` | 1,968 | $0.00696 |
+| `cmp_ctrl_noisy_street` | weird_noisy | **FP** | 170 | full | 128.8 | SUPPRESSED | 0.58 | — | — | — | `SUPPRESSED_NOISE` | 1,968 | $0.00696 |
 | `cmp_ctrl_reminder_hi` | clean | **TN** | 170 | — | — | — | — | — | — | — | `—` | 0 | $0.00000 |
 | `cmp_ctrl_support_en` | clean | **TN** | 170 | — | — | — | — | — | — | — | `—` | 0 | $0.00000 |
-| `cmp_dealer_ambiguous` | ambiguous | **TP** | 170 | full | 79.4 | YES | 0.49 | — | — | — | `ESCALATED_UNCERTAIN` | 1,971 | $0.00702 |
-| `cmp_ecom_delivery` | canonical | **TP** | 170 | full | 83.1 | YES | 0.84 | PASS | -80.0% | -1252 | `AUTO_CANARY` | 3,006 | $0.00906 |
-| `cmp_homehelp_activate` | canonical | **TP** | 170 | full | 87.6 | YES | 0.84 | PASS | -82.6% | +28 | `AUTO_CANARY` | 2,920 | $0.00835 |
-| `cmp_lead_qual_hi` | duplicate_outage | **TP** | 170 | full | 91.5 | MERGED→cmp_cod_south | — | MERGED | — | — | `MERGED` | 0 | $0.00000 |
-| `cmp_logistics_kyc` | canonical | **TP** | 170 | full | 96.0 | YES | 0.84 | PASS | -91.7% | +0 | `AUTO_CANARY` | 2,923 | $0.00836 |
-| `cmp_nbfc_multi` | overlap | **TP** | 170 | full | 101.0 | YES | 0.74 | PASS | -95.5% | +0 | `AWAITING_HUMAN` | 4,147 | $0.01821 |
-| `cmp_onboarding_drift` | drift | **TP** | 170 | full | 104.8 | YES | 0.84 | PASS | -81.0% | -1306 | `AUTO_CANARY` | 3,019 | $0.00909 |
+| `cmp_dealer_ambiguous` | ambiguous | **TP** | 170 | full | 152.7 | YES | 0.49 | — | — | — | `ESCALATED_UNCERTAIN` | 1,971 | $0.00702 |
+| `cmp_ecom_delivery` | canonical | **TP** | 170 | full | 161.1 | YES | 0.84 | PASS | -80.0% | -1252 | `AUTO_CANARY` | 3,006 | $0.00906 |
+| `cmp_homehelp_activate` | canonical | **TP** | 170 | full | 171.5 | YES | 0.84 | PASS | -82.6% | +28 | `AUTO_CANARY` | 2,920 | $0.00835 |
+| `cmp_lead_qual_hi` | duplicate_outage | **TP** | 170 | full | 180.4 | MERGED→cmp_cod_south | — | MERGED | — | — | `MERGED` | 0 | $0.00000 |
+| `cmp_logistics_kyc` | canonical | **TP** | 170 | full | 191.1 | YES | 0.84 | PASS | -91.7% | +0 | `AUTO_CANARY` | 2,923 | $0.00836 |
+| `cmp_nbfc_multi` | overlap | **TP** | 170 | full | 202.8 | YES | 0.74 | PASS | -95.5% | +0 | `AWAITING_HUMAN` | 4,147 | $0.01821 |
+| `cmp_onboarding_drift` | drift | **TP** | 170 | full | 211.5 | YES | 0.84 | PASS | -81.0% | -1306 | `AUTO_CANARY` | 3,019 | $0.00909 |
 | `cmp_recruit_subtle` | subtle | **FN** | 170 | — | — | — | — | — | — | — | `—` | 0 | $0.00000 |
-| `cmp_renewal_multi` | overlap | **TP** | 170 | full | 112.1 | YES | 0.74 | PASS | -91.7% | -1314 | `AWAITING_HUMAN` | 3,554 | $0.01713 |
-| `cmp_usedcar_inspect` | canonical | **TP** | 170 | full | 116.5 | YES | 0.84 | PASS | -82.1% | +173 | `ROLLED_BACK` | 2,956 | $0.00852 |
+| `cmp_renewal_multi` | overlap | **TP** | 170 | full | 228.3 | YES | 0.74 | PASS | -91.7% | -1314 | `AWAITING_HUMAN` | 3,554 | $0.01713 |
+| `cmp_usedcar_inspect` | canonical | **TP** | 170 | full | 238.1 | YES | 0.84 | PASS | -82.1% | +173 | `ROLLED_BACK` | 2,956 | $0.00852 |
 
 ## 3. 7-Way Ablation Matrix (No Composite Score, Zero Hardcoded Penalties)
 | Variant | Recall | False Alarms | Clusters | Dedup | Strong RCAs | Verified | Hedge Caught | Esc/Supp | Rollbacks | Tokens | Cost EST. | $/Verified |
@@ -60,11 +60,13 @@
 | `verifier` | 3 | gemini-2.5-flash-lite | 1476 | 0 | 104 | 0 | 3 | 0 | $0.000189 |
 
 ## 5. Bolna-Scale Daily Cost Projection (`ESTIMATED`)
-| Daily Calls | Est. Incident Cohorts/day | Naive Small LLM / Call | Naive Strong LLM / Call | SQL-First Autopilot |
-|---:|---:|---:|---:|---:|
-| 100,000 | 12 | $16.50/d | $176.00/d | **$0.18/d** |
-| 500,000 | 28 | $82.50/d | $880.00/d | **$0.42/d** |
-| 1,500,000 | 45 | $247.50/d | $2,640.00/d | **$0.67/d** |
+Assumes `1,100` tokens/call for naive per-call LLM scanning (`$0.15/1M` small, `$1.60/1M` strong). SQL detector runs at `0` LLM tokens (database compute excluded). Sensitivity covers `0.001%`, `0.003%`, and `0.01%` anomalous cohort rates at `$0.015`/cohort (compact floor) and `$0.050`/cohort (multi-k runbook prompts).
+
+| Daily Calls | Naive Small / Call | Naive Strong / Call | 0.001% Cohorts (@ $0.015) | 0.003% Base (@ $0.015) | 0.01% High (@ $0.015) | 0.003% (@ $0.050) | 0.01% (@ $0.050) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100,000 | $16.50/d | $176.00/d | 1 ($0.01) | 3 (**$0.04**) | 10 ($0.15) | $0.15 | $0.50 |
+| 500,000 | $82.50/d | $880.00/d | 5 ($0.07) | 15 (**$0.22**) | 50 ($0.75) | $0.75 | $2.50 |
+| 1,500,000 | $247.50/d | $2,640.00/d | 15 ($0.22) | 45 (**$0.67**) | 150 ($2.25) | $2.25 | $7.50 |
 
 ## 6. Time-Saved Sensitivity Range (`ESTIMATED`, Build/Maintain Payback Included)
 > Assumes `~20 hrs` one-time harness build & ongoing threshold tuning.

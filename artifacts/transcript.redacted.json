@@ -45,7 +45,7 @@
       "ci_high": 0.9863,
       "display": "12/13 (92.3%, 95% CI 66.7\u201398.6%)"
     },
-    "total_detection_time_ms": 118.53,
+    "total_detection_time_ms": 242.22,
     "llm_tokens_used": 0,
     "dynamic_baselines": {
       "provider_error_rate": [

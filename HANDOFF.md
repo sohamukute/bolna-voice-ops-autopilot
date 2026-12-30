@@ -6,13 +6,10 @@
 Build and credibly evaluate **Bolna Voice-Ops Autopilot**: a closed-loop, budget-governed ops system downstream of Bolna's `RootCauseClaude` — ready to submit to **Prabal Rastogi** (Head of Engineering, Bolna) without a resume pitch.
 
 ## 2. Current Phase and Status
-- **Status:** `DONE` (v2 audited, hardened, redesigned, and verified on desktop + mobile)
+- **Status:** `DONE` (final polish pass complete: exact Prabal DM format, 90s demo script, Bolna-shaped webhook endpoint + sample + curl, live Gemini proof at README top, fresh Incidents + Canary screenshots, sensitivity projections, verified desktop + mobile + GitHub)
 - v1 build (Phases 0–G): `DONE` (audited ruthlessly in `AUDIT.md`)
-- v2 Phase 1 (`AUDIT.md`, no code changes first): `DONE`
-- v2 Phase 2 (18 hard campaigns / 5,400 calls, dynamic baselines + drift, PII/injection sanitizer, zero-leakage simulator, real dedup clustering, semantic-judge catch, uncertainty escalation, 7-way ablations, Wilson CIs, sensitivity range, Bolna-scale cost projection, pytest artifact isolation): `DONE`
-- v2 Phase 3 (Linear/Datadog/Grafana-style flat charcoal ops console redesign): `DONE`
-- v2 Phase 4 (updated `README.md`, `metrics_report.md`, `transcript.md`, `prabal_5line_summary.txt`, `dm_draft.md`, screenshot saved to `artifacts/screenshots/overview_desktop.png`): `DONE`
-- v2 Phase 5 (20/20 pytest, ruff clean, JS check clean, desktop `1440×900` + mobile `390×844` browser-verified with 0 console/network errors, secret scan clean): `DONE`
+- v2 Phase 1–5 (audit, 18 campaigns/5,400 calls, 7-way ablations, ops console redesign, desktop+mobile verification, live Gemini trace, initial GitHub push `7128ba6`): `DONE`
+- Final Pass (exact DM + 5-line summary, `DEMO_SCRIPT.md`, Bolna webhook `POST /api/webhooks/bolna` + `examples/bolna_webhook_sample.json`, `Live Gemini` console tab, sensitivity table `0.001%/0.003%/0.01%` + `$0.015/$0.050`, README rewrite with real clone URL & live proof & latency mitigations, fresh `incidents_desktop.png` + `incidents_canary.png`, 21/21 tests, secret scan clean): `DONE`
 
 ## 3. Audit Findings & Key Decisions Changed (v1 → v2)
 See [`AUDIT.md`](AUDIT.md) for the full 10-dimension brutal audit:
@@ -31,7 +28,7 @@ See [`AUDIT.md`](AUDIT.md) for the full 10-dimension brutal audit:
 
 ## 5. Commands
 - Install: `pip install -e ".[dev]"`
-- Lint & tests: `ruff check src tests && pytest -v` (`20 passed`)
+- Lint & tests: `ruff check src tests && pytest -v` (`21 passed`)
 - JS check: `node --check static/app.js`
 - Full demo + ops console (`http://127.0.0.1:8000`): `./scripts/run_demo.sh`
 - Headless: `python3 -m voiceops.cli demo --no-serve`
@@ -45,7 +42,7 @@ See [`AUDIT.md`](AUDIT.md) for the full 10-dimension brutal audit:
 - **Drills:** `FM-1.1` single-field retry, `FM-1.2` fencing-token conflict block, `FM-1.3` loop halt (`window=3`), `FM-3.2` canary rollback (`cmp_usedcar_inspect`: `repeat=0.46 > 0.20`, `success=0.540 < 0.700`), `FM-3.3` semantic judge uncovered Hinglish hedges (`cmp_bfsi_collections`), crash/resume skipped `13` checkpoints saving `7,250` tokens
 - **Cost (`ESTIMATED`, `0.0%` cache hit `<1,024` tok):** `37,911` tok / `$0.137668` (`$0.0153`/verified fix)
 - **7-Way Ablations:** `rules_only` `$0` (`12/13`, `1/5 FA`), `no_cluster_dedup` `$0.15373` (`41,171` tok), `no_clean_verifier` `$0.13746` (`0` verified, `0` hedge catches), `strong_model_everywhere` `$0.21333` (`+55%`), `no_budget_governor` `29,500` tok sim loop, `single_agent_equal_cap` `9/13` (`25,370` tok, `$0.07049`)
-- **Bolna-scale projection (`ESTIMATED`):** `1.5M` calls/day → `$247.50/d` (naive small/call) / `$2,640/d` (naive strong/call) vs `$0.67/d` (SQL-first cohort autopilot)
+- **Bolna-scale projection (`ESTIMATED`):** `1.5M` calls/day → `$247.50/d` (naive small/call) / `$2,640/d` (naive strong/call) vs `$0.67/d` base (`0.003%` @ `$0.015`/cohort); full sensitivity `$0.22/d` (`0.001%`) to `$7.50/d` (`0.01%` @ `$0.050`/cohort)
 - **Time-saved range (`ESTIMATED`):** `176m` (`conservative`) – `503m` (`high_complexity`), `base 327m` (`~3.7` batches payback vs `~20h` build)
 
 ## 7. Bugs Found & Fixed During v2
@@ -64,4 +61,7 @@ See [`AUDIT.md`](AUDIT.md) for the full 10-dimension brutal audit:
 - **Remaining manual step:** Record optional Loom/walkthrough video and send `artifacts/dm_draft.md` to Prabal. Also consider rotating the Gemini API key pasted in chat after submission.
 
 ## 9. Next Exact Step
-Ready to send `artifacts/dm_draft.md` (with live GitHub URL + live Gemini trace + honest `AUDIT.md`).
+Manual step only for Soham:
+1. Record a 90-second screen walkthrough using [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) (`http://127.0.0.1:8000`).
+2. Upload unlisted (Loom / YouTube / Drive), replace `[ADD_90S_VIDEO_LINK]` in `artifacts/dm_draft.md`, and send to Prabal.
+3. Optional hygiene: rotate the Gemini API key pasted earlier in chat if it was not already rotated.
