@@ -1,0 +1,49 @@
+{
+  "id": "exec_demo_9f41b2c8",
+  "agent_id": "agent_bfsi_collections_v1",
+  "campaign_id": "cmp_bfsi_collections",
+  "status": "completed",
+  "termination_reason": "call_ended_normally",
+  "conversation_duration": 42,
+  "created_at": "2026-12-30T18:10:00Z",
+  "summary": "Caller gave a tentative Hinglish deferral ('salary aane pe dekhta hoon') for overdue EMI; booked as commitment.",
+  "extracted_data": {
+    "commitment_confirmed": true,
+    "promise_type": "hard",
+    "amount_inr": 4200
+  },
+  "node_extracted_data": null,
+  "telephony_data": {
+    "duration": 42,
+    "recording_url": "https://api.bolna.ai/recordings/call/exec_demo_9f41b2c8",
+    "call_type": "outbound",
+    "provider": "plivo",
+    "hangup_by": "callee",
+    "hangup_reason": "call_completed"
+  },
+  "total_cost": 3.45,
+  "cost_breakdown": {
+    "platform": 1.80,
+    "network": 0.90,
+    "transcriber": 0.42,
+    "llm": 0.18,
+    "synthesizer": 0.15
+  },
+  "latency_data": {
+    "time_to_first_audio": 412.5,
+    "asr_ms": 220.0,
+    "llm_ttft_ms": 285.0,
+    "tool_ms": 195.0,
+    "tts_ttfb_ms": 162.0
+  },
+  "transcript": [
+    {
+      "role": "agent",
+      "message": "Namaste, kya aap 24 ghante mein INR 4,200 EMI pay kar denge?"
+    },
+    {
+      "role": "user",
+      "message": "Salary aane pe dekhta hoon, mera number +91 9876543210 hai."
+    }
+  ]
+}

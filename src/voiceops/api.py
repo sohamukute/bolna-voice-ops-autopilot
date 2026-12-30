@@ -19,6 +19,7 @@ from voiceops.db import create_db_engine, init_db, session_scope
 from voiceops.models import (
     AutopilotRun,
     BaselineComparison,
+    CallTrace,
     ClusterRecord,
     EvalRecord,
     FixProposalRecord,
@@ -32,6 +33,7 @@ from voiceops.models import (
 )
 from voiceops.orchestrator import SimulatedCrashError, run_autopilot_pipeline
 from voiceops.reporting import build_metrics_payload, generate_submission_pack
+from voiceops.safety import sanitize_transcript_for_llm
 from voiceops.synth import seed_synthetic_dataset
 
 settings = Settings.from_env()
@@ -60,6 +62,142 @@ class DecisionRequest(BaseModel):
     actor: str = "soham_reviewer"
     decision: str  # "approved" | "rejected"
     reason: str = "Reviewed diff, blast radius, and held-out eval trade-offs."
+
+
+class BolnaWebhookPayload(BaseModel):
+    """Mirrors documented Bolna execution webhook fields (idempotent on `id`, terminal states only)."""
+
+    id: str
+    agent_id: str | None = None
+    campaign_id: str | None = None
+    status: str
+    termination_reason: str | None = None
+    conversation_duration: float = 0.0
+    created_at: str | None = None
+    summary: str | None = None
+    extracted_data: dict[str, Any] | None = None
+    node_extracted_data: dict[str, Any] | None = None
+    telephony_data: dict[str, Any] | None = None
+    total_cost: float = 0.0
+    cost_breakdown: dict[str, float] | None = None
+    latency_data: dict[str, float] | None = None
+    transcript: list[dict[str, Any]] | None = None
+
+
+_TERMINAL_CALL_STATUSES = {"completed", "failed", "busy", "no-answer", "error", "canceled"}
+_VAGUE_HEDGE_RE_TERMS = (
+    "dekhte hain",
+    "dekhta hoon",
+    "try karunga",
+    "shayad",
+    "let me check",
+    "thoda time dijiye",
+)
+
+
+@app.post("/api/webhooks/bolna")
+def ingest_bolna_webhook(payload: BolnaWebhookPayload) -> dict[str, Any]:
+    """Ingest a Bolna-shaped execution webhook into SQLite (zero LLM tokens, idempotent)."""
+    status_norm = payload.status.strip().lower()
+    if status_norm not in _TERMINAL_CALL_STATUSES:
+        return {
+            "accepted": False,
+            "reason": f"non_terminal_status:{payload.status}",
+            "id": payload.id,
+        }
+
+    with session_scope(SessionFactory) as session:
+        if session.get(CallTrace, payload.id) is not None:
+            return {"accepted": True, "idempotent_duplicate": True, "id": payload.id}
+
+        raw_turns = payload.transcript or []
+        sanitized_turns: list[dict[str, Any]] = []
+        inj_flags: list[str] = []
+        pii_redacted = False
+        user_text_joined = []
+        for idx, t in enumerate(raw_turns, start=1):
+            role = str(t.get("role", "user")).lower()
+            msg = str(t.get("message", ""))
+            san = sanitize_transcript_for_llm(msg)
+            if san.pii_redacted:
+                pii_redacted = True
+            inj_flags.extend(san.injection_flags)
+            if role in ("user", "caller"):
+                user_text_joined.append(san.text.lower())
+            sanitized_turns.append(
+                {
+                    "turn": idx,
+                    "speaker": "agent" if role == "agent" else "caller",
+                    "text": san.text,
+                    "closed_question": "?" in san.text if role == "agent" else False,
+                }
+            )
+
+        lat = payload.latency_data or {}
+        asr_ms = float(lat.get("asr_ms", 200.0))
+        llm_ttft_ms = float(lat.get("llm_ttft_ms", 260.0))
+        tool_ms = float(lat.get("tool_ms", 180.0))
+        tts_ttfb_ms = float(lat.get("tts_ttfb_ms", lat.get("time_to_first_audio", 160.0)))
+        total_turn_ms = round(60.0 + asr_ms + llm_ttft_ms + tool_ms + tts_ttfb_ms, 1)
+
+        extracted = payload.extracted_data or {}
+        caller_blob = " ".join(user_text_joined)
+        vague_booked = bool(
+            extracted.get("commitment_confirmed") is True
+            and any(term in caller_blob for term in _VAGUE_HEDGE_RE_TERMS)
+        )
+        # Convert INR-ish Bolna webhook total_cost transparently if > 0.5, else treat as USD.
+        cost_usd = round(payload.total_cost / 85.0, 5) if payload.total_cost > 0.5 else round(payload.total_cost, 5)
+        campaign_id = payload.campaign_id or payload.agent_id or "cmp_webhook_ingest"
+        tel = payload.telephony_data or {}
+
+        trace = CallTrace(
+            call_id=payload.id,
+            split="detect",
+            campaign_id=campaign_id,
+            customer_archetype="webhook_ingest",
+            workflow_type="webhook_call",
+            language="hi-en",
+            switched_to_language=None,
+            asr_provider="deepgram-nova2-hi",
+            llm_model="gpt-4o-mini",
+            tts_provider="cartesia-sonic-hi",
+            vad_ms=60.0,
+            asr_ms=asr_ms,
+            llm_ttft_ms=llm_ttft_ms,
+            tool_ms=tool_ms,
+            tts_ttfb_ms=tts_ttfb_ms,
+            total_turn_ms=total_turn_ms,
+            provider_error=status_norm in ("failed", "error"),
+            error_code=payload.termination_reason if status_norm in ("failed", "error") else None,
+            repeat_requests=0,
+            barge_in_false_cuts=0,
+            short_reply_missed=False,
+            silence_dropoff=(tel.get("hangup_reason") == "inactivity_timeout"),
+            extraction_expected_json=json.dumps(extracted),
+            extraction_actual_json=json.dumps(extracted),
+            extraction_mismatch=vague_booked,
+            vague_promise_booked=vague_booked,
+            language_switch_failed=False,
+            outcome="false_commitment_booked" if vague_booked else status_norm,
+            cost_usd=cost_usd,
+            transcript_json=json.dumps(sanitized_turns),
+            ground_truth_failure="webhook_unlabeled",
+            created_at=payload.created_at or datetime.now(UTC).isoformat(),
+        )
+        session.add(trace)
+        session.flush()
+        return {
+            "accepted": True,
+            "idempotent_duplicate": False,
+            "id": payload.id,
+            "campaign_id": campaign_id,
+            "pii_redacted": pii_redacted,
+            "injection_flags": sorted(set(inj_flags)),
+            "vague_promise_flagged": vague_booked,
+            "total_turn_ms": total_turn_ms,
+            "cost_usd_est": cost_usd,
+        }
 
 
 def _latest_multi_run_id(session) -> str | None:
